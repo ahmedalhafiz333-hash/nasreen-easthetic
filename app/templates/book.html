@@ -11,7 +11,29 @@
         <div class="form-grid"><label>الاسم الكامل<input name="patient_name" value="{{ patient.full_name }}" readonly></label><label>رقم الهاتف / واتساب<input name="phone" value="{{ patient.phone }}" readonly></label><label>العمر<input value="{{ patient.age }} سنة" readonly></label><label>الجنس<input value="{{ patient.gender }}" readonly></label><fieldset class="full-field"><legend>نوع الزيارة <span>*</span></legend><div class="choice-row"><label class="choice"><input type="radio" name="visit_type" value="حضورية في العيادة" required><span>⌖</span> حضورية في العيادة</label><label class="choice"><input type="radio" name="visit_type" value="استشارة عن بُعد" required><span>◉</span> استشارة عن بُعد</label></div></fieldset></div>
       </section>
       <section class="wizard-panel" data-step="1"><span class="eyebrow">الخطوة الثانية · الخدمة والموعد</span><h2>ما الذي ترغبين في مناقشته؟</h2><p class="form-intro">اختاري الخدمة والوقت الذي يناسبك، وسيتم التأكيد من فريق العيادة.</p>
-        <div class="form-grid"><label class="full-field">الخدمة أو الشكوى الجلدية <span>*</span><select name="service" required><option value="">اختاري الخدمة</option>{% for service in services %}<option value="{{ service }}">{{ service }}</option>{% endfor %}</select></label><label class="full-field">اليوم المتاح <span>*</span><input name="preferred_date" id="slot-date" type="date" required min="{{ current_date }}"></label><label class="full-field">المواعيد المتاحة <span>*</span><select name="slot_id" id="slot-select" required disabled><option value="">اختاري اليوم أولاً</option></select><small class="field-help" id="slot-help">المواعيد المعروضة يحددها فريق العيادة فقط.</small></label></div>
+        <div class="form-grid">
+          <fieldset class="full-field price-picker">
+            <legend>{% if is_english %}Consultations and services <span>*</span>{% else %}الاستشارات والخدمات <span>*</span>{% endif %}</legend>
+            <p class="field-help">{% if is_english %}Select one or more items. The total is calculated from the clinic's current prices.{% else %}اختاري استشارة أو خدمة واحدة أو أكثر، وسيُحسب الإجمالي وفق الأسعار التي حددتها العيادة.{% endif %}</p>
+            <div class="price-options">
+              {% for item in pricing_items %}
+              <label class="price-option">
+                <input type="checkbox" name="price_item_ids" value="{{ item.id }}" data-name="{{ item.name }}" data-price="{{ '%.2f'|format(item.price) }}">
+                <span class="price-option-name">{{ item.name }} <small>{% if is_english %}{{ 'Consultation' if item.item_type == 'consultation' else 'Service' }}{% else %}{{ 'استشارة' if item.item_type == 'consultation' else 'خدمة' }}{% endif %}</small></span>
+                <b class="price-option-value" dir="ltr">{{ '%.2f'|format(item.price) }} {% if is_english %}SAR{% else %}ر.س{% endif %}</b>
+              </label>
+              {% else %}
+              <p class="price-catalog-empty">{% if is_english %}The clinic has not added any priced items yet. Please check back later.{% else %}لم تُضف العيادة أسعاراً للخدمات بعد. يرجى العودة لاحقاً.{% endif %}</p>
+              {% endfor %}
+            </div>
+            <div class="price-summary" id="booking-price-summary" aria-live="polite">
+              <div><span>{% if is_english %}Selected items{% else %}الاختيارات{% endif %}</span><b id="selected-price-items">{% if is_english %}No items selected{% else %}لم يتم اختيار خدمات{% endif %}</b></div>
+              <div class="price-total"><span>{% if is_english %}Total{% else %}الإجمالي{% endif %}</span><b id="booking-total" dir="ltr">0.00 {% if is_english %}SAR{% else %}ر.س{% endif %}</b></div>
+            </div>
+          </fieldset>
+          <label class="full-field">{% if is_english %}Available date{% else %}اليوم المتاح{% endif %} <span>*</span><input name="preferred_date" id="slot-date" type="date" required min="{{ current_date }}"></label>
+          <label class="full-field">{% if is_english %}Available appointments{% else %}المواعيد المتاحة{% endif %} <span>*</span><select name="slot_id" id="slot-select" required disabled><option value="">{% if is_english %}Choose a date first{% else %}اختاري اليوم أولاً{% endif %}</option></select><small class="field-help" id="slot-help">{% if is_english %}Available times are set by the clinic team.{% else %}المواعيد المعروضة يحددها فريق العيادة فقط.{% endif %}</small></label>
+        </div>
       </section>
       <section class="wizard-panel" data-step="2"><span class="eyebrow">الخطوة الثالثة · تاريخك الصحي</span><h2>تفاصيل تساعدنا على خدمتك</h2><p class="form-intro">أضيفي ما ترينه مهماً، واتركي الحقول غير المنطبقة فارغة.</p>
         <div class="form-grid"><label class="full-field">هل لديك حساسية من أدوية أو كريمات؟<textarea name="allergies" rows="2" maxlength="500" placeholder="مثال: حساسية من عطر أو دواء معين"></textarea></label><label class="full-field">هل سبق لك إجراء جلسات ليزر أو تقشير؟<textarea name="previous_treatment" rows="2" maxlength="500" placeholder="اذكري نوع الإجراء ووقت إجرائه إن رغبتِ"></textarea></label><label class="full-field">وصف مختصر للحالة<textarea name="case_description" rows="3" maxlength="4000" placeholder="متى بدأت الحالة؟ وما الذي يزعجك أكثر؟"></textarea></label><label class="upload-field full-field"><span class="upload-icon">↑</span><b>صورة توضيحية (اختيارية)</b><small>JPG أو PNG أو WEBP · حتى ١٦ ميغابايت</small><input type="file" name="attachment" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"><span class="file-name">اختاري صورة من جهازك</span></label></div><p class="privacy-note">🔒 تظل بياناتك ومرفقاتك الطبية خاصة بفريق الرعاية.</p>

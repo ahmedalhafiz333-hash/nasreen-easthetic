@@ -59,7 +59,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const adminSidebar = document.querySelector(".admin-sidebar");
   if (adminSidebar) {
     const bottom = adminSidebar.querySelector(".sidebar-bottom");
+    const isEnglish = document.documentElement.lang === "en";
     const items = [
+      ["/admin/pricing", "ر.س", isEnglish ? "Prices and services" : "الأسعار والخدمات"],
       ["/admin/schedule", "◷", "جدول الأوقات"],
       ["/admin/chat", "◌", "محادثات المريضات"],
       ["/admin/reviews", "✧", "آراء العميلات"],

@@ -28,6 +28,7 @@
           <div class="appointment-detail">
             <div class="patient-detail-grid">
               <div><small>نوع الزيارة</small><b>{{ booking.visit_type }}</b></div><div><small>الجنس</small><b>{{ booking.gender }}</b></div>
+              {% if booking.price_snapshot %}<div class="detail-wide booking-price-details"><small>{% if is_english %}Saved selections and prices{% else %}الاختيارات والأسعار المحفوظة{% endif %}</small><ul>{% for item in booking.price_snapshot %}<li><span>{{ item.name }}</span><b dir="ltr">{{ item.price }} {% if is_english %}SAR{% else %}ر.س{% endif %}</b></li>{% endfor %}</ul><p class="booking-total-line"><span>{% if is_english %}Total{% else %}الإجمالي{% endif %}</span><b dir="ltr">{{ '%.2f'|format(booking.total_price) }} {% if is_english %}SAR{% else %}ر.س{% endif %}</b></p></div>{% endif %}
               <div><small>الحساسية</small><b>{{ booking.allergies or 'لم تذكر' }}</b></div><div><small>جلسات سابقة</small><b>{{ booking.previous_treatment or 'لم تذكر' }}</b></div>
               <div class="detail-wide"><small>وصف الحالة</small><p>{{ booking.case_description or 'لا يوجد وصف إضافي.' }}</p></div>
               {% if booking.attachment %}<div class="detail-wide"><small>الصورة المرفقة · خاصة</small><a href="{{ url_for('admin.private_upload', filename=booking.attachment) }}" target="_blank" rel="noopener">عرض الصورة التوضيحية ↗</a></div>{% endif %}

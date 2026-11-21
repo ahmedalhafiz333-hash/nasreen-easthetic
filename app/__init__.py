@@ -186,6 +186,14 @@ def _migrate_existing_database():
                 connection.execute(text(
                     "ALTER TABLE booking ADD COLUMN slot_id INTEGER REFERENCES availability_slot(id)"
                 ))
+            if "price_items_json" not in columns:
+                connection.execute(text(
+                    "ALTER TABLE booking ADD COLUMN price_items_json TEXT NOT NULL DEFAULT '[]'"
+                ))
+            if "total_price" not in columns:
+                connection.execute(text(
+                    "ALTER TABLE booking ADD COLUMN total_price NUMERIC(10, 2)"
+                ))
     if inspector.has_table("admin_user"):
         Index(
             "uq_admin_user_setup_slot",

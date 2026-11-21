@@ -1,37 +1,60 @@
+import json
 import secrets
 import re
 from datetime import date
+from decimal import Decimal
 from pathlib import Path
 
 from flask import Blueprint, current_app, flash, redirect, render_template, request, url_for
 from sqlalchemy.exc import SQLAlchemyError
 
 from app import db
-from app.models import AvailabilitySlot, Booking, ClinicSettings
+from app.models import AvailabilitySlot, Booking, ClinicSettings, PricingItem
 from app.routes import save_upload
 from app.routes.patient import current_patient, normalize_phone
 
 booking_bp = Blueprint("booking", __name__)
-SERVICES = [
-    "استشارة جلدية", "علاج حب الشباب وآثاره", "الليزر والتقشير الكيميائي",
-    "الفيلر والبوتوكس ونضارة البشرة", "علاج التصبغات والكلف",
-    "أمراض الشعر وفروة الرأس", "الأمراض الجلدية المزمنة",
-]
-
-
 @booking_bp.route("/book", methods=["GET", "POST"])
 def book():
     patient = current_patient()
     if not patient:
         return redirect(url_for("patient.login", next=url_for("booking.book")))
     if request.method == "POST":
-        required = ["visit_type", "service", "slot_id", "preferred_date"]
+        required = ["visit_type", "slot_id", "preferred_date"]
         if any(not request.form.get(key, "").strip() for key in required):
             flash("يرجى استكمال البيانات المطلوبة قبل إرسال الحجز.", "error")
             return redirect(url_for("booking.book"))
-        if request.form["service"] not in SERVICES:
-            flash("اختاري خدمة متاحة من القائمة.", "error")
+        selected_ids = request.form.getlist("price_item_ids")
+        if not selected_ids or len(selected_ids) > 100:
+            flash("اختاري خدمة واحدة على الأقل من القائمة.", "error")
             return redirect(url_for("booking.book"))
+        try:
+            item_ids = [int(value) for value in selected_ids]
+        except ValueError:
+            item_ids = []
+        if not item_ids or len(set(item_ids)) != len(item_ids):
+            flash("اختاري خدمات صالحة من القائمة.", "error")
+            return redirect(url_for("booking.book"))
+        catalog_items = PricingItem.query.filter(
+            PricingItem.id.in_(item_ids),
+            PricingItem.active.is_(True),
+        ).all()
+        item_by_id = {item.id: item for item in catalog_items}
+        if len(item_by_id) != len(item_ids) or any(item.price is None for item in catalog_items):
+            flash("تغيرت قائمة الأسعار. حدّثي الصفحة واختاري الخدمات من جديد.", "error")
+            return redirect(url_for("booking.book"))
+        selected_items = [item_by_id[item_id] for item_id in item_ids]
+        total_price = sum((item.price for item in selected_items), Decimal("0.00"))
+        price_snapshot = [
+            {
+                "id": item.id,
+                "name": item.name,
+                "type": item.item_type,
+                "price": format(item.price, ".2f"),
+                "currency": "SAR",
+            }
+            for item in selected_items
+        ]
         try:
             slot_id = int(request.form["slot_id"])
         except ValueError:
@@ -62,7 +85,13 @@ def book():
             age=patient.age,
             gender=patient.gender,
             visit_type=request.form["visit_type"],
-            service=request.form["service"],
+            service=(
+                selected_items[0].name
+                if len(selected_items) == 1
+                else f"{selected_items[0].name} +{len(selected_items) - 1}"
+            )[:120],
+            price_items_json=json.dumps(price_snapshot, ensure_ascii=False),
+            total_price=total_price,
             preferred_date=slot.slot_date.isoformat(),
             preferred_time=f"{slot.start_time} – {slot.end_time}",
             allergies=request.form.get("allergies", "").strip()[:500],
@@ -99,7 +128,15 @@ def book():
             flash("تعذر حفظ الحجز الآن. حدّثي المواعيد وحاولي مرة أخرى.", "error")
             return redirect(url_for("booking.book"))
         return redirect(url_for("booking.booking_success", reference=booking.reference))
-    return render_template("book.html", services=SERVICES, clinic=ClinicSettings.query.first(), patient=patient)
+    pricing_items = PricingItem.query.filter_by(active=True).order_by(
+        PricingItem.item_type, PricingItem.name
+    ).all()
+    return render_template(
+        "book.html",
+        pricing_items=pricing_items,
+        clinic=ClinicSettings.query.first(),
+        patient=patient,
+    )
 
 
 @booking_bp.get("/booking/success/<reference>")

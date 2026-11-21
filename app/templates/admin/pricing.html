@@ -1,0 +1,52 @@
+{% extends "admin/base.html" %}
+{% block title %}{% if is_english %}Consultation and service prices | Doctor dashboard{% else %}أسعار الاستشارات والخدمات | لوحة الطبيبة{% endif %}{% endblock %}
+{% block admin_shell %}
+<div class="admin-layout">
+  <aside class="admin-sidebar">
+    <a class="brand" href="{{ url_for('admin.dashboard') }}"><img src="{{ brand_logo_url }}" alt="" class="brand-mark"><span class="brand-copy"><b>Nisreen Aesthetic</b><small>{% if is_english %}Doctor dashboard{% else %}لوحة الطبيبة{% endif %}</small></span></a>
+    <div class="sidebar-label">{% if is_english %}Main menu{% else %}القائمة الرئيسية{% endif %}</div>
+    <a class="side-link" href="{{ url_for('admin.dashboard') }}">▦ {% if is_english %}Overview{% else %}نظرة عامة{% endif %}</a>
+    <a class="side-link" href="{{ url_for('admin.appointments') }}">▣ {% if is_english %}Appointments{% else %}المواعيد والملفات{% endif %}</a>
+    <a class="side-link active" href="{{ url_for('admin.manage_pricing') }}">ر.س {% if is_english %}Prices and services{% else %}الأسعار والخدمات{% endif %}</a>
+    <div class="sidebar-bottom"><a class="side-link" href="{{ url_for('public.home') }}" target="_blank">↗ {% if is_english %}View website{% else %}عرض الموقع{% endif %}</a><a class="side-link" href="{{ url_for('admin.logout') }}">⇥ {% if is_english %}Sign out{% else %}تسجيل الخروج{% endif %}</a></div>
+  </aside>
+  <main class="admin-main">
+    <header class="admin-topbar"><div><small>{% if is_english %}Clinic settings{% else %}إدارة العيادة{% endif %}</small><h1>{% if is_english %}Consultation and service prices{% else %}أسعار الاستشارات والخدمات{% endif %}</h1></div></header>
+    <div class="admin-content pricing-content">
+      <div class="admin-welcome"><div><h2>{% if is_english %}Set the prices shown during booking{% else %}حددي الأسعار الظاهرة في نموذج الحجز{% endif %}</h2><p>{% if is_english %}Prices are entered by you in Saudi riyals. No default prices are applied.{% else %}أدخلي الأسعار بنفسك بالريال السعودي؛ لا يضع النظام أسعاراً افتراضية.{% endif %}</p></div></div>
+      <section class="admin-panel">
+        <div class="panel-heading"><div><h2>{% if is_english %}Add a price item{% else %}إضافة سعر جديد{% endif %}</h2><p>{% if is_english %}Use 0 for a complimentary consultation or service.{% else %}أدخلي 0 إذا كانت الاستشارة أو الخدمة مجانية.{% endif %}</p></div></div>
+        <form class="pricing-form" method="post" action="{{ url_for('admin.manage_pricing') }}">
+          <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+          <label>{% if is_english %}Name{% else %}اسم الاستشارة أو الخدمة{% endif %}<input name="name" maxlength="120" required placeholder="{% if is_english %}e.g. Skin consultation{% else %}مثال: استشارة جلدية{% endif %}"></label>
+          <label>{% if is_english %}Type{% else %}النوع{% endif %}<select name="item_type" required><option value="">{% if is_english %}Choose a type{% else %}اختاري النوع{% endif %}</option><option value="consultation">{% if is_english %}Consultation{% else %}استشارة{% endif %}</option><option value="service">{% if is_english %}Service or session{% else %}خدمة أو جلسة{% endif %}</option></select></label>
+          <label>{% if is_english %}Price (SAR){% else %}السعر (ريال سعودي){% endif %}<input name="price" type="number" min="0" max="99999999.99" step="0.01" inputmode="decimal" required placeholder="0.00"></label>
+          <button class="button button-small" type="submit">{% if is_english %}Add price{% else %}إضافة السعر{% endif %}</button>
+        </form>
+      </section>
+      <section class="admin-panel">
+        <div class="panel-heading"><div><h2>{% if is_english %}Current price list{% else %}قائمة الأسعار الحالية{% endif %}</h2><p>{% if is_english %}Changes apply to new bookings; previous bookings retain their saved price.{% else %}تُطبق التعديلات على الحجوزات الجديدة، وتحتفظ الحجوزات السابقة بسعرها المحفوظ.{% endif %}</p></div></div>
+        <div class="pricing-list">
+          {% for item in pricing_items %}
+          <article class="pricing-row">
+            <form method="post" action="{{ url_for('admin.edit_pricing_item', item_id=item.id) }}" class="pricing-edit-form">
+              <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+              <label>{% if is_english %}Name{% else %}الاسم{% endif %}<input name="name" maxlength="120" required value="{{ item.name }}"></label>
+              <label>{% if is_english %}Type{% else %}النوع{% endif %}<select name="item_type" required><option value="consultation" {% if item.item_type == 'consultation' %}selected{% endif %}>{% if is_english %}Consultation{% else %}استشارة{% endif %}</option><option value="service" {% if item.item_type == 'service' %}selected{% endif %}>{% if is_english %}Service or session{% else %}خدمة أو جلسة{% endif %}</option></select></label>
+              <label>{% if is_english %}Price (SAR){% else %}السعر (ريال سعودي){% endif %}<input name="price" type="number" min="0" max="99999999.99" step="0.01" inputmode="decimal" required value="{{ '%.2f'|format(item.price) }}"></label>
+              <button class="button button-small" type="submit">{% if is_english %}Save{% else %}حفظ التعديل{% endif %}</button>
+            </form>
+            <form method="post" action="{{ url_for('admin.delete_pricing_item', item_id=item.id) }}" class="pricing-delete-form" onsubmit="return confirm('{% if is_english %}Delete this price item? Existing booking prices will remain unchanged.{% else %}هل تريدين حذف هذا السعر؟ لن تتغير أسعار الحجوزات السابقة.{% endif %}')">
+              <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+              <button class="danger-button" type="submit">{% if is_english %}Delete{% else %}حذف{% endif %}</button>
+            </form>
+          </article>
+          {% else %}
+          <div class="admin-empty"><span>ر.س</span><b>{% if is_english %}No prices have been added{% else %}لم تتم إضافة أسعار بعد{% endif %}</b><small>{% if is_english %}Add a consultation or service above to make it available in the booking form.{% else %}أضيفي سعر استشارة أو خدمة من النموذج أعلاه لتظهر في الحجز.{% endif %}</small></div>
+          {% endfor %}
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+{% endblock %}

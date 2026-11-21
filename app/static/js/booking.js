@@ -10,6 +10,14 @@ document.addEventListener("DOMContentLoaded", () => {
   const dateInput = document.getElementById("slot-date");
   const slotSelect = document.getElementById("slot-select");
   const slotHelp = document.getElementById("slot-help");
+  const priceInputs = [...form.querySelectorAll('input[name="price_item_ids"]')];
+  const selectedPriceItems = document.getElementById("selected-price-items");
+  const bookingTotal = document.getElementById("booking-total");
+  const currencyFormatter = new Intl.NumberFormat(isEnglish ? "en-SA" : "ar-SA", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+  const currencyLabel = isEnglish ? "SAR" : "ر.س";
   const isEnglish = document.documentElement.lang === "en";
   let active = 0;
   const digits = isEnglish ? ["1", "2", "3", "4"] : ["١", "٢", "٣", "٤"];
@@ -24,6 +32,8 @@ document.addEventListener("DOMContentLoaded", () => {
       refresh: "Refresh the page and choose the date again.",
       slotAlert: "Choose an available date and time slot.",
       visitAlert: "Choose a visit type to continue.",
+      serviceAlert: "Select at least one priced consultation or service.",
+      noItems: "No items selected",
       consentAlert: "Please agree to the use of your information to submit the booking.",
       visitTypes: { "حضورية في العيادة": "In-clinic visit", "استشارة عن بُعد": "Remote consultation" },
     }
@@ -37,6 +47,8 @@ document.addEventListener("DOMContentLoaded", () => {
       refresh: "حدّثي الصفحة وحاولي اختيار اليوم مرة أخرى.",
       slotAlert: "اختاري يوماً وفترة زمنية ما زالت متاحة.",
       visitAlert: "يرجى اختيار نوع الزيارة للمتابعة.",
+      serviceAlert: "اختاري استشارة أو خدمة واحدة على الأقل للمتابعة.",
+      noItems: "لم يتم اختيار خدمات",
       consentAlert: "يرجى الموافقة على استخدام البيانات لإرسال طلب الحجز.",
       visitTypes: {},
     };
@@ -56,7 +68,34 @@ document.addEventListener("DOMContentLoaded", () => {
     if (scroll) form.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
+  function getSelectedPriceItems() {
+    return priceInputs.filter((input) => input.checked).map((input) => ({
+      name: input.dataset.name,
+      price: Number(input.dataset.price),
+    }));
+  }
+
+  function formatPrice(value) {
+    return currencyFormatter.format(value);
+  }
+
+  function updatePriceSummary() {
+    const selectedItems = getSelectedPriceItems();
+    priceInputs.forEach((input) => input.closest(".price-option").classList.toggle("is-selected", input.checked));
+    selectedPriceItems.textContent = selectedItems.length
+      ? selectedItems.map((item) => item.name).join("، ")
+      : labels.noItems;
+    const total = selectedItems.reduce((sum, item) => sum + item.price, 0);
+    bookingTotal.textContent = `${formatPrice(total)} ${currencyLabel}`;
+    if (active === panels.length - 1) buildReview();
+  }
+
   function validatePanel() {
+    if (active === 1 && !priceInputs.some((input) => input.checked)) {
+      alert(labels.serviceAlert);
+      priceInputs[0]?.focus();
+      return false;
+    }
     if (active === 1 && (slotSelect.disabled || !slotSelect.value)) {
       alert(labels.slotAlert);
       dateInput.focus();
@@ -83,11 +122,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function buildReview() {
     const selectedSlot = slotSelect.selectedOptions[0];
+    const selectedItems = getSelectedPriceItems();
+    const itemText = selectedItems.map((item) => `${item.name} (${formatPrice(item.price)})`).join("، ");
     const values = [
       [labels.name, form.elements.patient_name.value],
       [labels.phone, form.elements.phone.value],
       [labels.visit, labels.visitTypes[form.elements.visit_type.value] || form.elements.visit_type.value],
-      [labels.service, form.elements.service.selectedOptions[0] ? form.elements.service.selectedOptions[0].textContent : ""],
+      [labels.service, itemText],
+      [isEnglish ? "Total" : "الإجمالي", `${formatPrice(selectedItems.reduce((sum, item) => sum + item.price, 0))} ${currencyLabel}`],
       [labels.date, dateInput.value],
       [labels.time, selectedSlot && selectedSlot.value ? selectedSlot.textContent : ""],
     ];
@@ -135,6 +177,7 @@ document.addEventListener("DOMContentLoaded", () => {
   slotSelect.addEventListener("change", () => {
     if (active === panels.length - 1) buildReview();
   });
+  priceInputs.forEach((input) => input.addEventListener("change", updatePriceSummary));
 
   next.addEventListener("click", () => {
     if (validatePanel()) setStep(Math.min(active + 1, panels.length - 1));
@@ -150,5 +193,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
   setStep(0, false);
+  updatePriceSummary();
   if (dateInput.value) loadAvailableSlots();
 });

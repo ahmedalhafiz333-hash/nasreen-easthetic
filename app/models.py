@@ -1,4 +1,5 @@
 from datetime import datetime
+import json
 
 from app import db
 
@@ -38,6 +39,15 @@ class AvailabilitySlot(db.Model):
     booking = db.relationship("Booking", back_populates="slot", uselist=False)
 
 
+class PricingItem(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(120), nullable=False)
+    item_type = db.Column(db.String(20), nullable=False)
+    price = db.Column(db.Numeric(10, 2), nullable=False)
+    active = db.Column(db.Boolean, nullable=False, default=True)
+    created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+
+
 class Booking(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     reference = db.Column(db.String(24), unique=True, nullable=False, index=True)
@@ -47,6 +57,8 @@ class Booking(db.Model):
     gender = db.Column(db.String(20), nullable=False)
     visit_type = db.Column(db.String(40), nullable=False)
     service = db.Column(db.String(120), nullable=False)
+    price_items_json = db.Column(db.Text, nullable=False, default="[]")
+    total_price = db.Column(db.Numeric(10, 2), nullable=True)
     preferred_date = db.Column(db.String(20), nullable=False)
     preferred_time = db.Column(db.String(40), nullable=False)
     allergies = db.Column(db.String(500), default="")
@@ -60,6 +72,14 @@ class Booking(db.Model):
     created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
     patient = db.relationship("PatientUser", backref=db.backref("bookings", lazy=True))
     slot = db.relationship("AvailabilitySlot", back_populates="booking")
+
+    @property
+    def price_snapshot(self):
+        try:
+            items = json.loads(self.price_items_json or "[]")
+        except (TypeError, ValueError):
+            return []
+        return items if isinstance(items, list) else []
 
 
 class FollowUpReport(db.Model):

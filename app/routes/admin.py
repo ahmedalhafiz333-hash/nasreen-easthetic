@@ -2,6 +2,7 @@ import re
 import secrets
 from pathlib import Path
 from datetime import date, datetime
+from decimal import Decimal
 from urllib.parse import parse_qs, urlparse
 
 from flask import Blueprint, abort, current_app, flash, redirect, render_template, request, session, url_for
@@ -21,6 +22,7 @@ from app.models import (
     FollowUpReport,
     Media,
     PatientUser,
+    PricingItem,
     Testimonial,
 )
 from app.routes.patient import normalize_phone
@@ -28,6 +30,7 @@ from app.routes import clear_session_preserving_language, doctor_required, save_
 
 admin_bp = Blueprint("admin", __name__, url_prefix="/admin")
 STATUSES = ["جديدة", "مؤكدة", "مكتملة", "مؤجلة"]
+PRICING_TYPES = {"consultation", "service"}
 
 
 @admin_bp.route("/login", methods=["GET", "POST"])
@@ -97,6 +100,84 @@ def private_upload(filename):
     from flask import current_app, send_from_directory
 
     return send_from_directory(current_app.config["PRIVATE_UPLOAD_FOLDER"], filename, as_attachment=False)
+
+
+@admin_bp.route("/pricing", methods=["GET", "POST"])
+@doctor_required
+def manage_pricing():
+    if request.method == "POST":
+        name = request.form.get("name", "").strip()
+        item_type = request.form.get("item_type", "")
+        price_text = request.form.get("price", "").strip()
+        if not name or len(name) > 120:
+            flash("أدخلي اسماً للخدمة لا يتجاوز 120 حرفاً.", "error")
+        elif item_type not in PRICING_TYPES:
+            flash("اختاري نوع البند: استشارة أو خدمة.", "error")
+        elif not re.fullmatch(r"\d{1,8}(?:\.\d{1,2})?", price_text):
+            flash("أدخلي سعراً صحيحاً بالريال، وبحد أقصى منزلتين عشريتين.", "error")
+        else:
+            item = PricingItem(
+                name=name,
+                item_type=item_type,
+                price=Decimal(price_text),
+            )
+            db.session.add(item)
+            try:
+                db.session.commit()
+            except SQLAlchemyError:
+                db.session.rollback()
+                current_app.logger.exception("Failed to create a clinic pricing item")
+                flash("تعذر حفظ السعر الآن. حاولي مرة أخرى.", "error")
+            else:
+                flash("تمت إضافة السعر إلى قائمة الحجز.", "success")
+                return redirect(url_for("admin.manage_pricing"))
+    items = PricingItem.query.order_by(PricingItem.item_type, PricingItem.name).all()
+    return render_template("admin/pricing.html", pricing_items=items)
+
+
+@admin_bp.post("/pricing/<int:item_id>/edit")
+@doctor_required
+def edit_pricing_item(item_id):
+    item = PricingItem.query.get_or_404(item_id)
+    name = request.form.get("name", "").strip()
+    item_type = request.form.get("item_type", "")
+    price_text = request.form.get("price", "").strip()
+    if not name or len(name) > 120:
+        flash("أدخلي اسماً للخدمة لا يتجاوز 120 حرفاً.", "error")
+    elif item_type not in PRICING_TYPES:
+        flash("اختاري نوع البند: استشارة أو خدمة.", "error")
+    elif not re.fullmatch(r"\d{1,8}(?:\.\d{1,2})?", price_text):
+        flash("أدخلي سعراً صحيحاً بالريال، وبحد أقصى منزلتين عشريتين.", "error")
+    else:
+        try:
+            item.name = name
+            item.item_type = item_type
+            item.price = Decimal(price_text)
+            db.session.commit()
+        except SQLAlchemyError:
+            db.session.rollback()
+            current_app.logger.exception("Failed to update a clinic pricing item")
+            flash("تعذر تحديث السعر الآن. حاولي مرة أخرى.", "error")
+        else:
+            flash("تم تحديث السعر. الحجوزات السابقة تحتفظ بسعرها وقت الحجز.", "success")
+            return redirect(url_for("admin.manage_pricing"))
+    return redirect(url_for("admin.manage_pricing"))
+
+
+@admin_bp.post("/pricing/<int:item_id>/delete")
+@doctor_required
+def delete_pricing_item(item_id):
+    item = PricingItem.query.get_or_404(item_id)
+    try:
+        db.session.delete(item)
+        db.session.commit()
+    except SQLAlchemyError:
+        db.session.rollback()
+        current_app.logger.exception("Failed to delete a clinic pricing item")
+        flash("تعذر حذف البند الآن. حاولي مرة أخرى.", "error")
+    else:
+        flash("تم حذف البند من قائمة الحجز. لا تتأثر أسعار الحجوزات السابقة.", "success")
+    return redirect(url_for("admin.manage_pricing"))
 
 
 @admin_bp.get("/")
