@@ -1,4 +1,46 @@
 document.addEventListener("DOMContentLoaded", () => {
+  const coarsePointer = window.matchMedia("(hover: none), (pointer: coarse)").matches;
+  const mobileViewport = window.matchMedia("(max-width: 820px)").matches;
+
+  if (coarsePointer || mobileViewport) {
+    const setInputState = (active) => {
+      document.body.classList.toggle("input-active", active);
+    };
+
+    document.addEventListener("focusin", (event) => {
+      if (event.target instanceof HTMLInputElement ||
+          event.target instanceof HTMLTextAreaElement ||
+          event.target instanceof HTMLSelectElement) {
+        setInputState(true);
+      }
+    });
+
+    document.addEventListener("focusout", (event) => {
+      if (event.target instanceof HTMLInputElement ||
+          event.target instanceof HTMLTextAreaElement ||
+          event.target instanceof HTMLSelectElement) {
+        window.requestAnimationFrame(() => {
+          const active = document.activeElement;
+          setInputState(
+            active instanceof HTMLInputElement ||
+            active instanceof HTMLTextAreaElement ||
+            active instanceof HTMLSelectElement
+          );
+        });
+      }
+    });
+
+    if (window.visualViewport) {
+      const updateKeyboardState = () => {
+        const keyboardOpen = window.visualViewport.height < window.innerHeight * 0.78;
+        document.documentElement.classList.toggle("keyboard-open", keyboardOpen);
+      };
+      window.visualViewport.addEventListener("resize", updateKeyboardState);
+      window.visualViewport.addEventListener("scroll", updateKeyboardState);
+      updateKeyboardState();
+    }
+  }
+
   const selectAllChat = document.querySelector("#select-all-chat-messages");
   if (selectAllChat) {
     selectAllChat.addEventListener("change", () => {
