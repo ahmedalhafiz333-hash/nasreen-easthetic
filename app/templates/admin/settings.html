@@ -1,0 +1,53 @@
+{% extends "admin/base.html" %}
+{% block title %}إعدادات العيادة | لوحة الطبيبة{% endblock %}
+{% block admin_shell %}
+<div class="admin-layout">
+  <aside class="admin-sidebar">
+    <a class="brand" href="{{ url_for('admin.dashboard') }}"><img src="{{ url_for('static', filename='img/brand-mark.svg') }}" alt="" class="brand-mark"><span class="brand-copy"><b>نسرين إستيتيك</b><small>لوحة الطبيبة</small></span></a>
+    <div class="sidebar-label">القائمة الرئيسية</div>
+    <a class="side-link" href="{{ url_for('admin.dashboard') }}">▦ نظرة عامة</a>
+    <a class="side-link" href="{{ url_for('admin.appointments') }}">▣ المواعيد والملفات</a>
+    <a class="side-link" href="{{ url_for('admin.manage_articles') }}">✎ المقالات والنصائح</a>
+    <a class="side-link" href="{{ url_for('admin.manage_media') }}">▧ الصور والفيديو</a>
+    <a class="side-link active" href="{{ url_for('admin.settings') }}">⚙ إعدادات العيادة</a>
+    <div class="sidebar-bottom"><a class="side-link" href="{{ url_for('admin.logout') }}">⇥ تسجيل الخروج</a></div>
+  </aside>
+  <main class="admin-main">
+    <header class="admin-topbar"><div><small>ملف العيادة</small><h1>إعدادات العيادة والحساب</h1></div></header>
+    <div class="admin-content admin-two-col">
+      <section class="admin-panel">
+        <div class="panel-heading"><div><h2>بيانات حساب الطبيبة</h2><p>حدّثي اسم المستخدم ورقم الهاتف المستخدم للتواصل معك.</p></div></div>
+        <form class="admin-form" method="post">
+          <input type="hidden" name="_csrf_token" value="{{ csrf_token }}"><input type="hidden" name="form_type" value="account">
+          <label>اسم المستخدم<input name="username" value="{{ user.username }}" required minlength="3" maxlength="80" autocomplete="username"></label>
+          <label>رقم هاتف الطبيبة<input name="phone" type="tel" value="{{ user.phone or '' }}" required inputmode="tel" autocomplete="tel" placeholder="+9665XXXXXXXX"></label>
+          <button class="button button-full" type="submit">حفظ بيانات الحساب <span>←</span></button>
+        </form>
+      </section>
+      <section class="admin-panel">
+        <div class="panel-heading"><div><h2>الملف العام</h2><p>تظهر هذه المعلومات للمرضى في الموقع.</p></div></div>
+        <form class="admin-form" method="post">
+          <input type="hidden" name="_csrf_token" value="{{ csrf_token }}"><input type="hidden" name="form_type" value="profile">
+          <label>نبذة تعريفية<textarea name="bio" rows="5" required>{{ profile.bio }}</textarea></label>
+          <label>المسمى المهني<input name="credentials" value="{{ profile.credentials }}" required maxlength="250"></label>
+          <label>ساعات العمل<input name="working_hours" value="{{ profile.working_hours }}" required maxlength="250"></label>
+          <label>موقع العيادة<input name="location" value="{{ profile.location }}" required maxlength="250"></label>
+          <label>رقم واتساب العيادة<input name="whatsapp" value="{{ profile.whatsapp }}" inputmode="tel" required></label>
+          <button class="button button-full" type="submit">حفظ الملف العام <span>←</span></button>
+        </form>
+      </section>
+      <section class="admin-panel">
+        <div class="panel-heading"><div><h2>تغيير كلمة المرور</h2><p>استخدمي كلمة مرور قوية وفريدة من ١٢ حرفاً على الأقل.</p></div></div>
+        <form class="admin-form" method="post">
+          <input type="hidden" name="_csrf_token" value="{{ csrf_token }}"><input type="hidden" name="form_type" value="password">
+          <label>كلمة المرور الحالية<input name="current_password" type="password" required autocomplete="current-password"></label>
+          <label>كلمة المرور الجديدة<input name="new_password" type="password" minlength="12" required autocomplete="new-password"></label>
+          <label>تأكيد كلمة المرور الجديدة<input name="confirm_password" type="password" minlength="12" required autocomplete="new-password"></label>
+          <button class="button button-full" type="submit">تحديث كلمة المرور <span>←</span></button>
+        </form>
+        <div class="security-note"><b>حماية الحساب</b><p>كلمات المرور محفوظة بصيغة مشفرة. استخدمي لوحة إدارة موثوقة ولا تشاركي بيانات الدخول.</p></div>
+      </section>
+    </div>
+  </main>
+</div>
+{% endblock %}

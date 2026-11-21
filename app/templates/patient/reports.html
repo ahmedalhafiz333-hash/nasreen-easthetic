@@ -1,0 +1,6 @@
+{% extends "patient/portal_base.html" %}
+{% block title %}تقارير المتابعة | حساب المريضة{% endblock %}
+{% block portal_content %}
+<div class="portal-welcome"><div><span class="eyebrow">رعاية مستمرة</span><h2>تقارير المتابعة</h2><p>ملخص الاستشارة وخطة العناية التي كتبتها الطبيبة لكِ.</p></div></div>
+<div class="report-list">{% for report in reports %}<article class="portal-panel report-card"><div class="report-card-heading"><div><span class="eyebrow">تقرير متابعة · {{ report.created_at.strftime('%Y-%m-%d') }}</span><h3>{{ report.title }}</h3><small>{{ report.booking.service }} · {{ report.booking.preferred_date }}</small></div><span class="report-icon">▤</span></div><div class="report-copy"><h4>ملخص المتابعة</h4><p>{{ report.summary }}</p>{% if report.treatment_plan %}<h4>الخطة والتوصيات</h4><p>{{ report.treatment_plan }}</p>{% endif %}</div>{% if report.next_followup_date %}<div class="next-followup"><span>◷</span> موعد المتابعة المقترح <b>{{ report.next_followup_date.isoformat() }}</b></div>{% endif %}</article>{% else %}<section class="portal-panel portal-empty"><span>▤</span><b>لا توجد تقارير بعد</b><small>ستظهر هنا التقارير بعد أن تشاركها الطبيبة من ملف جلستك.</small><a href="{{ url_for('patient.dashboard') }}">العودة إلى لوحتي ←</a></section>{% endfor %}</div>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "admin/base.html" %}
+{% block title %}محادثات المريضات | لوحة الطبيبة{% endblock %}
+{% block admin_shell %}
+<div class="admin-layout">
+  <aside class="admin-sidebar">
+    <a class="brand" href="{{ url_for('admin.dashboard') }}"><img src="{{ url_for('static', filename='img/brand-mark.svg') }}" alt="" class="brand-mark"><span class="brand-copy"><b>نسرين إستيتيك</b><small>لوحة الطبيبة</small></span></a>
+    <div class="sidebar-label">إدارة العيادة</div>
+    <a class="side-link" href="{{ url_for('admin.dashboard') }}">▦ نظرة عامة</a><a class="side-link" href="{{ url_for('admin.appointments') }}">▣ المواعيد والملفات</a><a class="side-link" href="{{ url_for('admin.schedule') }}">◷ جدول الأوقات</a><a class="side-link active" href="{{ url_for('admin.chat_inbox') }}">◌ محادثات المريضات</a><a class="side-link" href="{{ url_for('admin.manage_articles') }}">✎ المقالات والنصائح</a><a class="side-link" href="{{ url_for('admin.manage_media') }}">▧ الصور والفيديو</a><a class="side-link" href="{{ url_for('admin.settings') }}">⚙ إعدادات العيادة</a>
+    <div class="sidebar-bottom"><a class="side-link" href="{{ url_for('admin.logout') }}">⇥ تسجيل الخروج</a></div>
+  </aside>
+  <main class="admin-main">
+    <header class="admin-topbar"><div><small>تواصل المريضات</small><h1>المحادثات الخاصة</h1></div></header>
+    <div class="admin-content">
+      <div class="doctor-chat-layout">
+        <aside class="admin-panel doctor-chat-patients"><div class="panel-heading"><div><h2>حسابات المريضات</h2><p>{{ patients|length }} حساب</p></div></div>
+          {% for patient in patients %}<a class="doctor-patient-row {% if selected and selected.id == patient.id %}active{% endif %}" href="{{ url_for('admin.chat_inbox', patient_id=patient.id) }}"><span class="portal-avatar">ن</span><span><b>{{ patient.full_name }}</b><small>{{ patient.phone }}</small></span>{% if unread_by_patient.get(patient.id) %}<i>{{ unread_by_patient.get(patient.id) }}</i>{% endif %}</a>{% else %}<div class="admin-empty">لا توجد حسابات مريضات مسجلة.</div>{% endfor %}
+        </aside>
+        <section class="admin-panel doctor-chat-panel">
+          {% if selected %}
+          <div class="chat-header"><span class="chat-doctor-avatar">{{ selected.full_name[:1] }}</span><div><b>{{ selected.full_name }}</b><small>{{ selected.phone }} · محادثة خاصة</small></div><a class="text-link" href="{{ url_for('admin.appointments') }}">ملفات الجلسات ←</a></div>
+          {% if messages %}
+          <div class="chat-history-tools">
+            <form method="post" action="{{ url_for('admin.delete_chat_conversation', patient_id=selected.id) }}">
+              <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+              <button class="danger-button danger-button-small" type="submit" onclick="return confirm('هل تريدين مسح محادثة {{ selected.full_name }} كاملة نهائياً؟')">مسح المحادثة كاملة</button>
+            </form>
+          </div>
+          {% endif %}
+          <form method="post" action="{{ url_for('admin.delete_chat_messages') }}" id="chat-bulk-delete">
+          <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+          <input type="hidden" name="patient_id" value="{{ selected.id }}">
+          <div class="chat-bulk-bar"><label><input type="checkbox" id="select-all-chat-messages"> تحديد الكل</label><button class="danger-button danger-button-small" type="submit" onclick="return confirm('هل تريدين حذف الرسائل المحددة نهائياً؟')">حذف المحدد نهائياً</button></div>
+          <div class="chat-messages">{% for message in messages %}<article class="chat-message {% if message.sender_role == 'doctor' %}sent{% else %}received{% endif %} chat-message-row"><label class="chat-select"><input type="checkbox" name="message_ids" value="{{ message.id }}" aria-label="تحديد الرسالة للحذف"></label><small>{{ 'د. نسرين' if message.sender_role == 'doctor' else selected.full_name }} · {{ message.created_at.strftime('%Y-%m-%d %H:%M') }}</small><p>{{ message.body }}</p><button class="chat-single-delete" type="submit" form="chat-delete-{{ message.id }}" aria-label="حذف هذه الرسالة" title="حذف الرسالة" onclick="return confirm('هل تريدين حذف هذه الرسالة نهائياً؟')">حذف</button></article>{% else %}<div class="portal-empty"><span>◌</span><b>لا توجد رسائل بعد</b><small>أرسلي رسالة لبدء التواصل.</small></div>{% endfor %}</div>
+          </form>
+          {% for message in messages %}
+          <form id="chat-delete-{{ message.id }}" method="post" action="{{ url_for('admin.delete_chat_message', message_id=message.id) }}"><input type="hidden" name="_csrf_token" value="{{ csrf_token }}"></form>
+          {% endfor %}
+          <form method="post" class="chat-compose"><input type="hidden" name="_csrf_token" value="{{ csrf_token }}"><input type="hidden" name="patient_id" value="{{ selected.id }}"><textarea name="body" rows="2" maxlength="3000" required placeholder="اكتبي ردك للمريضة..."></textarea><button class="button" type="submit">إرسال <span>←</span></button></form>
+          {% else %}<div class="portal-empty doctor-chat-placeholder"><span>◌</span><b>اختاري محادثة</b><small>حددي حساب مريضة من القائمة لعرض الرسائل والرد عليها.</small></div>{% endif %}
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}

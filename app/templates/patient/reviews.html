@@ -1,0 +1,25 @@
+{% extends "patient/portal_base.html" %}
+{% block title %}رأيي وتجربتي | نسرين إستيتيك{% endblock %}
+{% block portal_content %}
+<div class="portal-welcome"><div><span class="eyebrow">صوتك يهمنا</span><h2>شاركي تجربتك</h2><p>نستقبل رأيك بعد اكتمال الجلسة، وننشره فقط بعد مراجعة العيادة وموافقتك.</p></div></div>
+{% if available_bookings %}
+<section class="portal-panel patient-review-form">
+  <div class="portal-panel-heading"><div><h3>اكتبي رأيك</h3><p>اختاري الجلسة واكتبي ما ترغبين بمشاركته عن تجربتك.</p></div><span class="review-form-mark">✧</span></div>
+  <form method="post" class="auth-form">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+    <label>الجلسة المكتملة<select name="booking_id" required><option value="">اختاري الجلسة</option>{% for booking in available_bookings %}<option value="{{ booking.id }}">{{ booking.service }} · {{ booking.preferred_date }}</option>{% endfor %}</select></label>
+    <fieldset class="rating-picker"><legend>تقييمك للتجربة</legend><div class="rating-options">{% for rating in range(1, 6) %}<input id="rating-{{ rating }}" type="radio" name="rating" value="{{ rating }}" required><label for="rating-{{ rating }}" aria-label="{{ rating }} من 5">★</label>{% endfor %}</div></fieldset>
+    <label>رأيك<textarea name="message" rows="5" minlength="15" maxlength="1000" required placeholder="اكتبي عن تجربتك مع العيادة وما استفدتِ منه..."></textarea></label>
+    <label class="review-consent"><input type="checkbox" name="consent_public" required><span>أوافق على نشر رأيي بعد مراجعته، دون عرض اسمي أو بياناتي الصحية. يمكنني حذفه من حسابي لاحقاً.</span></label>
+    <button class="button" type="submit">إرسال رأيي للمراجعة <span>←</span></button>
+  </form>
+</section>
+{% elif has_completed_booking %}
+<section class="portal-panel review-status"><span>✓</span><b>شكراً لمشاركة تجربتك</b><p>لقد أرسلتِ رأياً عن كل جلساتك المكتملة. يمكنك مراسلة العيادة لطلب تعديل أو حذف رأيك.</p></section>
+{% else %}
+<section class="portal-panel review-status"><span>♡</span><b>بعد جلستك، نحب أن نسمع رأيك</b><p>يمكنك مشاركة تجربتك بعد اكتمال إحدى جلساتك. لن يظهر رأيك للعامة إلا بعد مراجعته وبموافقتك.</p><a class="button button-small" href="{{ url_for('booking.book') }}">احجزي جلسة <span>←</span></a></section>
+{% endif %}
+<section class="portal-panel"><div class="portal-panel-heading"><div><h3>آرائي السابقة</h3><p>تظهر حالة مراجعة كل مشاركة هنا.</p></div></div>
+  {% for review in reviews %}<article class="patient-review-row"><div><div class="review-stars-small">{% for star in range(review.rating) %}★{% endfor %}</div><b>{{ review.booking.service }} · {{ review.created_at.strftime('%Y-%m-%d') }}</b><p>{{ review.message }}</p><form method="post" action="{{ url_for('patient.delete_review', review_id=review.id) }}" onsubmit="return confirm('حذف رأيك من الموقع؟')"><input type="hidden" name="_csrf_token" value="{{ csrf_token }}"><button class="review-delete" type="submit">حذف رأيي</button></form></div><span class="review-state {% if review.published %}is-published{% endif %}">{{ 'منشور' if review.published else 'قيد المراجعة' }}</span></article>{% else %}<p class="portal-muted">لم ترسلي رأياً بعد. مشاركتك تساعدنا على تحسين تجربة الرعاية.</p>{% endfor %}
+</section>
+{% endblock %}

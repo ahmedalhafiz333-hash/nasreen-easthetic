@@ -1,0 +1,45 @@
+{% extends "admin/base.html" %}
+{% block title %}إدارة المعرض | لوحة الطبيبة{% endblock %}
+{% block admin_shell %}
+<div class="admin-layout">
+  <aside class="admin-sidebar">
+    <a class="brand" href="{{ url_for('admin.dashboard') }}"><img src="{{ url_for('static', filename='img/brand-mark.svg') }}" alt="" class="brand-mark"><span class="brand-copy"><b>نسرين إستيتيك</b><small>لوحة الطبيبة</small></span></a>
+    <div class="sidebar-label">القائمة الرئيسية</div>
+    <a class="side-link" href="{{ url_for('admin.dashboard') }}">▦ نظرة عامة</a><a class="side-link" href="{{ url_for('admin.appointments') }}">▣ المواعيد والملفات</a><a class="side-link" href="{{ url_for('admin.manage_articles') }}">✎ المقالات والنصائح</a><a class="side-link active" href="{{ url_for('admin.manage_media') }}">▧ الصور والفيديو</a><a class="side-link" href="{{ url_for('admin.settings') }}">⚙ إعدادات العيادة</a>
+    <div class="sidebar-bottom"><a class="side-link" href="{{ url_for('admin.logout') }}">⇥ تسجيل الخروج</a></div>
+  </aside>
+  <main class="admin-main">
+    <header class="admin-topbar"><div><small>المحتوى المرئي</small><h1>استوديو الصور والفيديو</h1></div></header>
+    <div class="admin-content admin-two-col">
+      <section class="admin-panel">
+        <div class="panel-heading"><div><h2>إضافة مادة جديدة</h2><p>ارفعي صوراً أو فيديوهات توعوية للمعرض.</p></div></div>
+        <form class="admin-form" method="post" enctype="multipart/form-data">
+          <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+          <label>عنوان المادة<input name="title" required maxlength="160"></label>
+          <label>التصنيف<select name="category"><option value="نصائح طبية">نصائح طبية</option><option value="من العيادة">من العيادة</option><option value="العناية بالبشرة">العناية بالبشرة</option><option value="التجميل">التجميل</option></select></label>
+          <label>الوصف<textarea name="description" rows="3" maxlength="500"></textarea></label>
+          <label class="upload-drop">رفع صورة أو فيديو<input type="file" name="file" accept=".jpg,.jpeg,.png,.webp,.mp4,.webm,.mov,image/*,video/*"><small>JPG · PNG · WEBP · MP4 · WEBM · MOV (حتى ١٦ ميغابايت)</small></label>
+          <label>رابط فيديو YouTube أو Instagram Reels<input name="source_url" type="url" placeholder="https://youtube.com/watch?v=..."></label>
+          <label class="check-single"><input type="checkbox" name="published" checked> نشر في المعرض مباشرة</label>
+          <button class="button button-full" type="submit">إضافة للمعرض <span>←</span></button>
+        </form>
+      </section>
+      <section class="admin-panel">
+        <div class="panel-heading"><div><h2>محتوى المعرض</h2><p>{{ items|length }} مادة إجمالاً</p></div></div>
+        <div class="content-manage-list">
+          {% for item in items %}
+          <article class="manage-item">
+            <div class="manage-thumb">{% if item.media_type == 'image' %}<img src="{{ item.source }}" alt="">{% else %}<span>▶</span>{% endif %}</div>
+            <div class="manage-item-info"><span class="eyebrow">{{ item.category }} · {{ 'منشور' if item.published else 'مخفي' }}</span><b>{{ item.title }}</b><small>{{ item.media_type }}</small></div>
+            <div class="manage-item-actions">
+              <form method="post" action="{{ url_for('admin.toggle_media', media_id=item.id) }}"><input type="hidden" name="_csrf_token" value="{{ csrf_token }}"><button class="mini-button" type="submit">{{ 'إخفاء' if item.published else 'نشر' }}</button></form>
+              <form method="post" action="{{ url_for('admin.delete_media', media_id=item.id) }}" onsubmit="return confirm('هل تريدين حذف هذه المادة؟')"><input type="hidden" name="_csrf_token" value="{{ csrf_token }}"><button class="mini-button danger-text" type="submit">حذف</button></form>
+            </div>
+          </article>
+          {% else %}<div class="admin-empty">لا توجد مواد في المعرض بعد.</div>{% endfor %}
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+{% endblock %}

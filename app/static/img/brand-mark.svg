@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="orchid" x1="20" y1="10" x2="105" y2="106" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#E566CC"/>
+      <stop offset="1" stop-color="#A32687"/>
+    </linearGradient>
+    <linearGradient id="ink" x1="41" y1="42" x2="91" y2="108" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#454047"/>
+      <stop offset="1" stop-color="#18171A"/>
+    </linearGradient>
+  </defs>
+  <path d="M19 73C6 52 15 24 39 13c23-11 53-4 67 17 4 6 6 13 7 20-7-11-18-18-31-20-20-3-38 7-44 25-3 9-2 18 2 26l-21-8Z" fill="url(#orchid)"/>
+  <path d="M23 70c-4-10-2-22 5-31-2 16 7 28 22 32l18 5-19 18c-12-5-21-13-26-24Z" fill="#C235A2"/>
+  <path d="m32 51 18 18 7-30 20 52 17-28 15 43-27-25-10 18-16-37-4 21-20-20Z" fill="url(#ink)"/>
+  <path d="M28 105c17 11 47 15 72 3" stroke="#C235A2" stroke-width="4" stroke-linecap="round"/>
+</svg>

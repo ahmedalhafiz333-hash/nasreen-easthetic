@@ -1,0 +1,39 @@
+{% extends "admin/base.html" %}
+{% block title %}جدول المواعيد المتاحة | لوحة الطبيبة{% endblock %}
+{% block admin_shell %}
+<div class="admin-layout">
+  <aside class="admin-sidebar">
+    <a class="brand" href="{{ url_for('admin.dashboard') }}"><img src="{{ url_for('static', filename='img/brand-mark.svg') }}" alt="" class="brand-mark"><span class="brand-copy"><b>نسرين إستيتيك</b><small>لوحة الطبيبة</small></span></a>
+    <div class="sidebar-label">إدارة العيادة</div>
+    <a class="side-link" href="{{ url_for('admin.dashboard') }}">▦ نظرة عامة</a><a class="side-link" href="{{ url_for('admin.appointments') }}">▣ المواعيد والملفات</a><a class="side-link active" href="{{ url_for('admin.schedule') }}">◷ جدول الأوقات</a><a class="side-link" href="{{ url_for('admin.chat_inbox') }}">◌ محادثات المريضات</a><a class="side-link" href="{{ url_for('admin.manage_articles') }}">✎ المقالات والنصائح</a><a class="side-link" href="{{ url_for('admin.manage_media') }}">▧ الصور والفيديو</a><a class="side-link" href="{{ url_for('admin.settings') }}">⚙ إعدادات العيادة</a>
+    <div class="sidebar-bottom"><a class="side-link" href="{{ url_for('admin.logout') }}">⇥ تسجيل الخروج</a></div>
+  </aside>
+  <main class="admin-main">
+    <header class="admin-topbar"><div><small>تحكم بالمواعيد</small><h1>جدول الأوقات المتاحة</h1></div></header>
+    <div class="admin-content admin-two-col schedule-page">
+      <section class="admin-panel">
+        <div class="panel-heading"><div><h2>فتح وقت جديد للحجز</h2><p>المريضة ترى فقط الفترات التي تضيفينها هنا.</p></div></div>
+        <form method="post" class="admin-form">
+          <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+          <label>اليوم<input name="slot_date" type="date" min="{{ current_date }}" required></label>
+          <div class="form-grid"><label>من الساعة<input name="start_time" type="time" required></label><label>إلى الساعة<input name="end_time" type="time" required></label></div>
+          <button class="button button-full" type="submit">إضافة للجدول <span>＋</span></button>
+        </form>
+        <div class="security-note"><b>التحكم في الحجز</b><p>كل فترة يمكن حجزها مرة واحدة. بعد الحجز تُغلق تلقائياً ولا تظهر لمريضة أخرى.</p></div>
+      </section>
+      <section class="admin-panel">
+        <div class="panel-heading"><div><h2>الأوقات القادمة</h2><p>{{ slots|length }} فترة في الجدول</p></div></div>
+        <div class="availability-list">
+          {% for slot in slots %}
+          <article class="availability-item">
+            <div class="availability-date"><b>{{ slot.slot_date.strftime('%Y-%m-%d') }}</b><small>{{ slot.slot_date.strftime('%A') }}</small></div>
+            <div class="availability-time"><b>{{ slot.start_time }} – {{ slot.end_time }}</b><small>{% if bookings_by_slot.get(slot.id) %}{{ bookings_by_slot.get(slot.id).patient_name }} · #{{ bookings_by_slot.get(slot.id).reference }}{% else %}فترة متاحة{% endif %}</small></div>
+            {% if slot.is_open %}<span class="slot-status open">متاح</span><form method="post" onsubmit="return confirm('حذف هذا الموعد من الجدول؟')"><input type="hidden" name="_csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="delete"><input type="hidden" name="slot_id" value="{{ slot.id }}"><button class="mini-button danger-text" type="submit">حذف</button></form>{% else %}<span class="slot-status reserved">محجوز</span>{% endif %}
+          </article>
+          {% else %}<div class="admin-empty"><span>◷</span><b>لا توجد فترات في الجدول</b><small>أضيفي وقتاً متاحاً لتمكين المريضات من الحجز.</small></div>{% endfor %}
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+{% endblock %}

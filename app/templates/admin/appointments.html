@@ -1,0 +1,69 @@
+{% extends "admin/base.html" %}
+{% block title %}المواعيد والملفات | لوحة الطبيبة{% endblock %}
+{% block admin_shell %}
+<div class="admin-layout">
+  <aside class="admin-sidebar">
+    <a class="brand" href="{{ url_for('admin.dashboard') }}"><img src="{{ url_for('static', filename='img/brand-mark.svg') }}" alt="" class="brand-mark"><span class="brand-copy"><b>نسرين إستيتيك</b><small>لوحة الطبيبة</small></span></a>
+    <div class="sidebar-label">القائمة الرئيسية</div>
+    <a class="side-link" href="{{ url_for('admin.dashboard') }}">▦ نظرة عامة</a><a class="side-link active" href="{{ url_for('admin.appointments') }}">▣ المواعيد والملفات</a><a class="side-link" href="{{ url_for('admin.manage_articles') }}">✎ المقالات والنصائح</a><a class="side-link" href="{{ url_for('admin.manage_media') }}">▧ الصور والفيديو</a><a class="side-link" href="{{ url_for('admin.settings') }}">⚙ إعدادات العيادة</a>
+    <div class="sidebar-bottom"><a class="side-link" href="{{ url_for('public.home') }}" target="_blank">↗ عرض الموقع</a><a class="side-link" href="{{ url_for('admin.logout') }}">⇥ تسجيل الخروج</a></div>
+  </aside>
+  <main class="admin-main">
+    <header class="admin-topbar"><div><small>إدارة العيادة</small><h1>المواعيد وملفات المريضات</h1></div><a class="button button-small" href="{{ url_for('booking.book') }}" target="_blank">عرض نموذج الحجز ↗</a></header>
+    <div class="admin-content">
+      <div class="admin-welcome">
+        <div><h2>طلبات الحجز</h2><p>راجعي المعلومات الطبية وأكدي الموعد أو حدّثي حالته.</p></div>
+        {% if ended_count %}
+        <form method="post" action="{{ url_for('admin.delete_finished_appointments') }}">
+          <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+          <button class="danger-button" type="submit" onclick="return confirm('هل تريدين حذف كل {{ ended_count }} موعد منتهي نهائياً؟ لن يمكن التراجع عن هذا الإجراء.')">حذف {{ ended_count }} موعد منتهي</button>
+        </form>
+        {% endif %}
+      </div>
+      <div class="filter-row admin-filters"><a class="filter-chip {% if not status %}active{% endif %}" href="{{ url_for('admin.appointments') }}">الكل · {{ bookings|length }}</a>{% for item in statuses %}<a class="filter-chip {% if status == item %}active{% endif %}" href="{{ url_for('admin.appointments', status=item) }}">{{ item }}</a>{% endfor %}</div>
+      <div class="appointment-list">
+        {% for booking in bookings %}
+        <details class="appointment-card {% if booking.id in ended_ids %}finished-appointment{% endif %}">
+          <summary><span class="appointment-ref">#{{ booking.reference }}</span><span class="appointment-patient"><b>{{ booking.patient_name }}</b><small>{{ booking.phone }} · {{ booking.age }} سنة</small></span><span class="appointment-service">{{ booking.service }}<small>{{ booking.preferred_date }} · {{ booking.preferred_time }}</small></span><span class="status-pill status-{{ 'new' if booking.status == 'جديدة' else 'confirmed' if booking.status == 'مؤكدة' else 'done' if booking.status == 'مكتملة' else 'postponed' }}">{{ booking.status }}</span><span class="details-chevron">⌄</span></summary>
+          <div class="appointment-detail">
+            <div class="patient-detail-grid">
+              <div><small>نوع الزيارة</small><b>{{ booking.visit_type }}</b></div><div><small>الجنس</small><b>{{ booking.gender }}</b></div>
+              <div><small>الحساسية</small><b>{{ booking.allergies or 'لم تذكر' }}</b></div><div><small>جلسات سابقة</small><b>{{ booking.previous_treatment or 'لم تذكر' }}</b></div>
+              <div class="detail-wide"><small>وصف الحالة</small><p>{{ booking.case_description or 'لا يوجد وصف إضافي.' }}</p></div>
+              {% if booking.attachment %}<div class="detail-wide"><small>الصورة المرفقة · خاصة</small><a href="{{ url_for('admin.private_upload', filename=booking.attachment) }}" target="_blank" rel="noopener">عرض الصورة التوضيحية ↗</a></div>{% endif %}
+              {% if booking.patient_id %}<div class="detail-wide"><a href="{{ url_for('admin.chat_inbox', patient_id=booking.patient_id) }}">فتح محادثة {{ booking.patient_name }} ←</a></div>{% endif %}
+            </div>
+            <div class="appointment-actions">
+              <form method="post" action="{{ url_for('admin.update_appointment', booking_id=booking.id) }}">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+                <label>حالة الحجز<select name="status">{% for item in statuses %}<option value="{{ item }}" {% if booking.status == item %}selected{% endif %}>{{ item }}</option>{% endfor %}</select></label>
+                <label>ملاحظات الطبيبة الخاصة<textarea name="private_notes" rows="2" placeholder="لا تظهر هذه الملاحظات للمريضة">{{ booking.private_notes }}</textarea></label>
+                <button class="button button-small" type="submit">حفظ التحديث</button>
+              </form>
+              <a class="whatsapp-button" href="https://wa.me/{{ booking.phone|replace('+','') }}?text={{ ('مرحباً ' ~ booking.patient_name ~ '، بخصوص حجزك ' ~ booking.reference)|urlencode }}" target="_blank" rel="noopener noreferrer">تأكيد عبر واتساب ↗</a>
+              {% if booking.id in ended_ids %}
+              <form method="post" action="{{ url_for('admin.delete_appointment', booking_id=booking.id) }}" class="single-delete-form">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+                <button class="danger-button" type="submit" onclick="return confirm('هل تريدين حذف الموعد المنتهي رقم {{ booking.reference }} نهائياً؟')">حذف الموعد المنتهي</button>
+              </form>
+              {% endif %}
+            </div>
+            {% if booking.patient_id %}
+            <form method="post" action="{{ url_for('admin.create_followup_report', booking_id=booking.id) }}" class="doctor-report-form">
+              <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+              <h4>إرسال تقرير متابعة لحساب المريضة</h4>
+              <label>عنوان التقرير<input name="title" required maxlength="160" placeholder="مثال: ملخص جلسة المتابعة"></label>
+              <label>ملخص الاستشارة<textarea name="summary" rows="3" required maxlength="5000"></textarea></label>
+              <label>الخطة والتوصيات<textarea name="treatment_plan" rows="3" maxlength="5000"></textarea></label>
+              <label>موعد المتابعة المقترح<input type="date" name="next_followup_date"></label>
+              <button class="button button-small" type="submit">حفظ التقرير في حساب المريضة</button>
+            </form>
+            {% else %}<p class="portal-muted report-link-hint">تظهر التقارير في حساب المريضة بعد ربط الحجز بحسابها.</p>{% endif %}
+          </div>
+        </details>
+        {% else %}<div class="admin-empty"><span>♡</span><b>لا توجد طلبات حجز هنا بعد</b><small>ستظهر طلبات المريضات الجديدة في هذه القائمة.</small></div>{% endfor %}
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}

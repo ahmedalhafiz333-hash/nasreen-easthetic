@@ -1,0 +1,10 @@
+{% extends "patient/portal_base.html" %}
+{% block title %}محادثة الطبيبة | حساب المريضة{% endblock %}
+{% block portal_content %}
+<div class="portal-welcome"><div><span class="eyebrow">تواصل آمن</span><h2>محادثة الطبيبة</h2><p>رسائلك خاصة بحسابك ولا يطلع عليها إلا فريق العيادة.</p></div></div>
+<section class="portal-panel chat-panel"><div class="chat-header"><span class="chat-doctor-avatar">ن</span><div><b>عيادة د. نسرين</b><small><i></i> رسائل خاصة بالعيادة</small></div><span class="chat-secure">🔒 محادثة آمنة</span></div>
+  <div class="chat-messages" id="chat-messages">{% for message in messages %}<article class="chat-message {% if message.sender_role == 'patient' %}sent{% else %}received{% endif %}"><small>{{ 'أنتِ' if message.sender_role == 'patient' else 'د. نسرين' }} · {{ message.created_at.strftime('%Y-%m-%d %H:%M') }}</small><p>{{ message.body }}</p></article>{% else %}<div class="portal-empty"><span>◌</span><b>ابدئي المحادثة</b><small>أرسلي استفسارك عن المواعيد أو المتابعة.</small></div>{% endfor %}</div>
+  <form method="post" class="chat-compose"><input type="hidden" name="_csrf_token" value="{{ csrf_token }}"><textarea name="body" rows="2" maxlength="3000" required placeholder="اكتبي رسالتك للعيادة..."></textarea><button class="button" type="submit">إرسال <span>←</span></button></form>
+  <p class="medical-note chat-note"><b>تنبيه</b> المحادثة للاستفسارات والمتابعة فقط، ولا تُستخدم للطوارئ أو التشخيص العاجل.</p>
+</section>
+{% endblock %}

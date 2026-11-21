@@ -1,0 +1,86 @@
+.reviews-section{padding:82px 0;background:radial-gradient(ellipse at 85% 12%,#f2e3f0 0,transparent 34%),linear-gradient(180deg,#fcf9fc,#f8f3f8)}
+.reviews-section .section-heading{align-items:center}
+.reviews-section .section-heading>div:first-child>p{font-size:13px;color:var(--muted);margin:7px 0 0}
+.review-count{position:relative;display:grid;justify-items:center;align-content:center;min-width:115px;height:95px;border:1px solid #e8d5e7;border-radius:26px 26px 26px 8px;background:#fff;box-shadow:0 10px 24px #4c28410c}
+.review-count b{font:800 27px Arial,sans-serif;color:var(--accent)}
+.review-count span{font-size:10px;color:var(--muted)}
+.review-count i{position:absolute;top:-8px;left:-8px;width:25px;height:25px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:white;font-style:normal;font-size:12px}
+.testimonial-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
+.testimonial-card{position:relative;overflow:hidden;padding:22px;border:1px solid #eadfea;border-radius:18px;background:rgba(255,255,255,.92);box-shadow:0 10px 35px #45233d08;transition:transform .22s,box-shadow .22s}
+.testimonial-card:nth-child(3n+2){transform:translateY(12px)}
+.testimonial-card:hover{transform:translateY(-4px);box-shadow:0 16px 38px #45233d12}
+.testimonial-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.testimonial-avatar{width:42px;height:42px;display:grid;place-items:center;border-radius:15px 15px 15px 4px;background:linear-gradient(135deg,#f7e7f4,#ead5e9);color:var(--accent);font-size:19px;font-weight:800}
+.testimonial-rating-badge{display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border:1px solid #f0dfb8;border-radius:20px;background:#fff9ed;color:#79571d;font-size:10px;font-weight:800;direction:rtl}
+.testimonial-rating-badge>span{color:#d39a3c;font-size:14px}
+.testimonial-service-tag{display:inline-flex;align-items:center;max-width:100%;margin-top:13px;padding:5px 11px;border-radius:20px;background:#F2E6F5;color:#C235A2;font-size:10px;font-weight:700;line-height:1.6}
+.testimonial-verified{padding:5px 9px;border-radius:20px;background:#edf6f1;color:#43836a;font-size:9px;font-weight:700}
+.testimonial-stars,.review-stars-small{color:#d39a3c;letter-spacing:2px;font-size:14px;direction:ltr;text-align:right}
+.testimonial-stars{margin:15px 0 8px}
+.testimonial-stars span,.review-stars-small span{color:#e7e0e6}
+.testimonial-card blockquote{margin:7px 0 0;min-height:86px;color:#514852;font-size:14px;line-height:2;white-space:pre-line;text-align:right;overflow-wrap:anywhere}
+.testimonial-byline{display:grid;gap:1px;border-top:1px solid #f1eaf1;margin-top:15px;padding-top:12px}
+.testimonial-byline b{font-size:11px}
+.testimonial-byline small{font-size:9px;color:var(--muted)}
+.testimonial-sparkle{position:absolute;top:66px;left:20px;color:#eddaeb;font-size:26px}
+.testimonial-empty{grid-column:1/-1;min-height:180px;display:grid;justify-items:center;align-content:center;gap:5px;border:1px dashed #ddc9dc;border-radius:18px;background:#ffffffa8;text-align:center;padding:24px}
+.testimonial-empty>span{font-size:28px;color:var(--accent)}
+.testimonial-empty>b{font-size:15px}
+.testimonial-empty>p{max-width:380px;color:var(--muted);font-size:12px;margin:0}
+.review-invite{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:30px;padding:17px 20px;border:1px solid #eadfea;border-radius:14px;background:#fff}
+.review-invite>div{display:grid}
+.review-invite b{font-size:13px}
+.review-invite span{font-size:11px;color:var(--muted)}
+.contact-strip{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:14px;align-items:center;padding:20px;margin-block:35px 75px;border:1px solid var(--border);border-radius:17px;background:#fff;box-shadow:var(--shadow)}
+.contact-heading,.contact-method{display:flex;align-items:center;gap:12px;min-width:0}
+.contact-heading>div,.contact-method>span:last-child{display:grid;min-width:0}
+.contact-heading small,.contact-method small{font-size:10px;color:var(--muted)}
+.contact-heading b{font-size:13px;line-height:1.5}
+.contact-icon,.contact-method>span:first-child{width:40px;height:40px;flex:0 0 40px;display:grid;place-items:center;border-radius:13px;background:var(--accent-soft);color:var(--accent);font-size:19px}
+.contact-method{border-right:1px solid #efe8ef;padding-right:14px}
+.contact-method b{font:700 12px Arial,sans-serif;direction:ltr;text-align:right}
+.contact-whatsapp>span:first-child{background:#e8f4ec;color:#4b9468}
+.patient-review-form .auth-form textarea{width:100%;resize:vertical;border:1px solid #e6dfe7;border-radius:10px;padding:12px;font:inherit;font-size:13px}
+.patient-review-form .auth-form>label{display:grid;gap:6px;font-size:12px;font-weight:700}
+.patient-review-form .auth-form select{width:100%;border:1px solid #e6dfe7;border-radius:9px;padding:11px;background:white}
+.review-form-mark{display:grid;place-items:center;width:39px;height:39px;border-radius:13px;background:var(--accent-soft);color:var(--accent);font-size:21px}
+.rating-picker{border:0;padding:0;margin:0}
+.rating-picker legend{font-size:12px;font-weight:700;margin-bottom:5px}
+.rating-options{display:flex;direction:rtl;justify-content:flex-start}
+.rating-options input{position:absolute;opacity:0;pointer-events:none}
+.rating-options label{padding:2px 3px;color:#ddd4dc;font-size:27px;cursor:pointer;transition:color .15s,transform .15s}
+.rating-options label:hover{color:#d39a3c;transform:scale(1.05)}
+.rating-options input:focus-visible+label{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+.rating-options:has(#rating-1:checked) label:nth-of-type(-n+1),.rating-options:has(#rating-2:checked) label:nth-of-type(-n+2),.rating-options:has(#rating-3:checked) label:nth-of-type(-n+3),.rating-options:has(#rating-4:checked) label:nth-of-type(-n+4),.rating-options:has(#rating-5:checked) label:nth-of-type(-n+5){color:#d39a3c}
+.rating-options:has(label[for="rating-1"]:hover) label:nth-of-type(-n+1),.rating-options:has(label[for="rating-2"]:hover) label:nth-of-type(-n+2),.rating-options:has(label[for="rating-3"]:hover) label:nth-of-type(-n+3),.rating-options:has(label[for="rating-4"]:hover) label:nth-of-type(-n+4),.rating-options:has(label[for="rating-5"]:hover) label:nth-of-type(-n+5){color:#d39a3c}
+.review-consent{display:flex!important;grid-template-columns:none!important;align-items:flex-start;gap:9px;font-size:10px!important;font-weight:500!important;color:#625b64}
+.review-consent input{accent-color:var(--accent);margin-top:5px}
+.review-status{display:grid;justify-items:center;text-align:center;padding:32px;gap:8px}
+.review-status>span{width:46px;height:46px;display:grid;place-items:center;border-radius:15px;background:var(--accent-soft);color:var(--accent);font-size:21px}
+.review-status>b{font-size:15px}
+.review-status>p{max-width:460px;margin:0;color:var(--muted);font-size:12px}
+.review-status>.button{margin-top:8px}
+.patient-review-row{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:14px 0;border-top:1px solid #f0eaf1}
+.patient-review-row>div{min-width:0}
+.patient-review-row b{display:block;font-size:11px;margin-top:3px}
+.patient-review-row p{font-size:11px;color:#655d67;margin:5px 0 0;white-space:pre-line}
+.review-state{flex:0 0 auto;padding:5px 9px;border-radius:20px;background:#fff3e4;color:#a26820;font-size:9px}
+.review-state.is-published{background:#e9f4ed;color:#438064}
+.admin-reviews-list{display:grid;gap:12px}
+.admin-review-card{padding:17px;border:1px solid var(--border);border-radius:12px;background:#fff}
+.admin-review-meta{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.admin-review-meta>div{display:grid}
+.admin-review-meta b{font-size:12px}
+.admin-review-meta small{font-size:10px;color:var(--muted)}
+.admin-review-card>.review-stars-small{margin-top:12px}
+.admin-review-card>p{white-space:pre-line;font-size:13px;color:#5d555f}
+.admin-review-actions{display:flex;align-items:center;gap:12px;border-top:1px solid #f0eaf1;padding-top:12px}
+.review-no-consent{font-size:10px;color:#9a6d39}
+.review-delete{border:0;background:none;color:#a24a55;font-size:11px}
+.review-count-admin{border-radius:20px;background:var(--accent-soft);color:var(--accent);padding:6px 10px;font-size:10px}
+@media(max-width:850px){.testimonial-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.contact-strip{grid-template-columns:1fr 1fr}.contact-heading{grid-column:1/-1}.contact-method:nth-child(2){border-right:0;padding-right:0}}
+@media(max-width:580px){.reviews-section{padding:55px 0}.reviews-section .section-heading{align-items:flex-start}.reviews-section .section-heading h2{font-size:25px}.review-count{min-width:78px;height:75px;border-radius:20px 20px 20px 7px}.review-count b{font-size:22px}.review-count span{font-size:8px}.testimonial-grid{grid-template-columns:1fr;gap:12px}.testimonial-card:nth-child(3n+2){transform:none}.testimonial-card blockquote{min-height:0}.review-invite{align-items:flex-start;flex-direction:column}.contact-strip{grid-template-columns:1fr;margin-block:25px 48px;padding:15px}.contact-heading{grid-column:auto}.contact-method{border-right:0;border-top:1px solid #efe8ef;padding:12px 0 0}.patient-review-row{align-items:flex-start;flex-direction:column}.admin-review-meta{align-items:flex-start}.admin-review-card{padding:13px}}
+.home-testimonials{padding-block:70px}
+.home-testimonials .testimonial-card:nth-child(3n+2){transform:none}
+.home-testimonials .testimonial-card blockquote{min-height:0}
+@media(max-width:580px){.home-testimonials{padding-block:48px}}

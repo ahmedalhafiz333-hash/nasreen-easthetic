@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}خدماتنا | نسرين إستيتيك{% endblock %}
+{% block content %}
+<section class="page-hero"><div class="container"><span class="eyebrow">التخصص والعناية</span><h1>خدماتنا <em>الجلدية والتجميلية</em></h1><p>تقييم طبي دقيق وخطة عناية مصممة لاحتياجات كل مريضة.</p></div></section>
+<section class="section container" id="services">
+  {% if monthly_top_services %}
+  <aside class="service-demand-card" aria-label="الخدمات الأكثر طلباً">
+    <div class="service-demand-heading">
+      <span class="service-demand-icon">✦</span>
+      <div><b>الأكثر طلباً هذا الشهر</b><small>{% if monthly_analytics_uses_current_month %}حسب الحجوزات المسجلة هذا الشهر{% else %}ملخص الحجوزات المتاح حتى الآن{% endif %}</small></div>
+      <strong>{{ top_monthly_service.name }}</strong>
+    </div>
+    <div class="service-demand-bars">
+      {% for item in monthly_top_services[:4] %}
+      <div class="service-demand-row">
+        <div><span>{{ item.name }}</span><small>{% if is_english %}{{ item.count }} booking{% if item.count != 1 %}s{% endif %}{% else %}{{ item.count }} حجز{% endif %} · {{ item.percentage }}%</small></div>
+        <div class="analytics-track" role="progressbar" aria-label="{{ item.name }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ item.percentage }}"><i style="width: {{ item.percentage }}%"></i></div>
+      </div>
+      {% endfor %}
+    </div>
+  </aside>
+  {% endif %}
+  <div class="service-grid">
+    {% set services = [('✧','علاج حب الشباب وآثاره','خطة علاجية متكاملة للحبوب والالتهاب وآثارها، مع مراجعة الأسباب وتقييم ندوب البشرة.','حبوب · ندبات · دهون البشرة'),('◌','الليزر والتقشير الكيميائي','اختيار إجراء مناسب لنوع البشرة وحالتها وتجديد الطبقات السطحية بشكل آمن ومدروس.','ليزر · تقشير · تجديد البشرة'),('✿','الفيلر والبوتوكس ونضارة البشرة','تقييم مناطق التعبير والجمال الطبيعي واستخدام تقنيات تجميلية بجرعات وخطوات تناسب الوجه.','تجاعيد · نضارة · ملامح'),('◈','علاج التصبغات والكلف','تحديد نمط التصبغ وأسبابه ووضع خطة تجمع بين العناية والوقاية والمتابعة.','كلف · تصبغات · توحيد اللون'),('⌁','أمراض الشعر وفروة الرأس','تقييم تساقط الشعر وفروة الرأس وعواملها، ثم خطة تشخيص وعلاج مناسبة للحالة.','تساقط · قشرة · فروة الرأس'),('♡','الأمراض الجلدية المزمنة','رعاية للحالات الجلدية الشائعة والمزمنة مع متابعة الأعراض والاستجابة للعلاج.','التهاب · حساسية · أمراض جلدية')] %}
+    {% for icon,title,desc,keywords in services %}
+    <article class="service-card service-card-detail {% if top_monthly_service and top_monthly_service.name == title %}most-requested-service{% endif %}"><span class="service-icon">{{ icon }}</span><span class="service-index">0{{ loop.index }}</span>{% if top_monthly_service and top_monthly_service.name == title %}<span class="most-requested-badge">الأكثر طلباً هذا الشهر</span>{% endif %}<h2>{{ title }}</h2><p>{{ desc }}</p><small>{{ keywords }}</small><a href="{{ url_for('booking.book') }}" aria-label="احجزي استشارة لـ{{ title }}">احجزي استشارتك <span>←</span></a></article>
+    {% endfor %}
+  </div>
+  <div class="service-consult-note"><div><span>♡</span><b>لست متأكدة أي خدمة تناسبك؟</b><p>احجز استشارة وسنراجع حالتك ونوضح الخيارات المتاحة لك بإذن الله.</p></div><a class="button" href="{{ url_for('booking.book') }}">احجزي استشارة <span>←</span></a></div>
+</section>
+{% endblock %}

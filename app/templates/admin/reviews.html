@@ -1,0 +1,38 @@
+{% extends "admin/base.html" %}
+{% block title %}آراء العميلات | لوحة الطبيبة{% endblock %}
+{% block admin_shell %}
+<div class="admin-layout">
+  <aside class="admin-sidebar">
+    <a class="brand" href="{{ url_for('admin.dashboard') }}"><img src="{{ url_for('static', filename='img/brand-mark.svg') }}" alt="" class="brand-mark"><span class="brand-copy"><b>نسرين إستيتيك</b><small>لوحة الطبيبة</small></span></a>
+    <div class="sidebar-label">القائمة الرئيسية</div>
+    <a class="side-link" href="{{ url_for('admin.dashboard') }}">▦ نظرة عامة</a>
+    <a class="side-link" href="{{ url_for('admin.appointments') }}">▣ المواعيد والملفات</a>
+    <a class="side-link" href="{{ url_for('admin.manage_articles') }}">✎ المقالات والنصائح</a>
+    <a class="side-link" href="{{ url_for('admin.manage_media') }}">▧ الصور والفيديو</a>
+    <a class="side-link active" href="{{ url_for('admin.manage_reviews') }}">✧ آراء العميلات</a>
+    <a class="side-link" href="{{ url_for('admin.settings') }}">⚙ إعدادات العيادة</a>
+    <div class="sidebar-bottom"><a class="side-link" href="{{ url_for('admin.logout') }}">⇥ تسجيل الخروج</a></div>
+  </aside>
+  <main class="admin-main">
+    <header class="admin-topbar"><div><small>تجارب الرعاية</small><h1>آراء العميلات</h1></div></header>
+    <div class="admin-content">
+      <section class="admin-panel">
+        <div class="panel-heading"><div><h2>مراجعة المشاركات</h2><p>لا يُنشر أي رأي إلا بموافقة صاحبته. لا تعرض الصفحة العامة أسماء العميلات.</p></div><span class="review-count-admin">{{ reviews|length }} مشاركة</span></div>
+        <div class="admin-reviews-list">
+          {% for review in reviews %}
+          <article class="admin-review-card">
+            <div class="admin-review-meta"><div><b>{{ review.patient.full_name }}</b><small>{{ review.booking.service }} · {{ review.created_at.strftime('%Y-%m-%d %H:%M') }}</small></div><span class="review-state {% if review.published %}is-published{% endif %}">{{ 'منشور' if review.published else 'قيد المراجعة' }}</span></div>
+            <div class="review-stars-small">{% for star in range(review.rating) %}★{% endfor %}{% for star in range(5 - review.rating) %}<span>★</span>{% endfor %}</div>
+            <p>{{ review.message }}</p>
+            <div class="admin-review-actions">
+              {% if review.consent_public %}<form method="post" action="{{ url_for('admin.toggle_review', review_id=review.id) }}"><input type="hidden" name="_csrf_token" value="{{ csrf_token }}"><button class="button button-small" type="submit">{{ 'إلغاء النشر' if review.published else 'موافقة ونشر' }}</button></form>{% else %}<span class="review-no-consent">لا توجد موافقة على النشر</span>{% endif %}
+              <form method="post" action="{{ url_for('admin.delete_review', review_id=review.id) }}" onsubmit="return confirm('هل تريدين حذف هذا الرأي؟')"><input type="hidden" name="_csrf_token" value="{{ csrf_token }}"><button class="review-delete" type="submit">حذف</button></form>
+            </div>
+          </article>
+          {% else %}<div class="admin-empty">لا توجد آراء واردة حالياً. ستظهر مشاركات العميلات هنا بعد إكمال جلساتهن.</div>{% endfor %}
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+{% endblock %}

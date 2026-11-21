@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="portal-heading">
+  <div class="container portal-heading-inner">
+    <div><span class="eyebrow">حسابك الصحي الآمن</span><h1>أهلاً بكِ، {{ patient.full_name }}</h1><p>كل مواعيدك ومتابعتك الطبية في مكان واحد.</p></div>
+    <form method="post" action="{{ url_for('patient.logout') }}"><input type="hidden" name="_csrf_token" value="{{ csrf_token }}"><button class="portal-logout" type="submit">تسجيل الخروج ↗</button></form>
+  </div>
+</section>
+<section class="container portal-layout">
+  <aside class="portal-sidebar">
+    <div class="portal-profile"><span class="portal-avatar">ن</span><b>{{ patient.full_name }}</b><small>{{ patient.phone }}</small></div>
+    <nav aria-label="قائمة حساب المريضة">
+      <a class="{% if request.endpoint == 'patient.dashboard' %}active{% endif %}" href="{{ url_for('patient.dashboard') }}"><span>▦</span> لوحة حسابي</a>
+      <a href="{{ url_for('patient.dashboard') }}#appointments"><span>▣</span> جلساتي ومواعيدي</a>
+      <a class="{% if request.endpoint == 'patient.reports' %}active{% endif %}" href="{{ url_for('patient.reports') }}"><span>▤</span> تقارير المتابعة</a>
+      <a class="{% if request.endpoint == 'patient.chat' %}active{% endif %}" href="{{ url_for('patient.chat') }}"><span>◌</span> محادثة الطبيبة</a>
+      <a class="{% if request.endpoint == 'patient.reviews' %}active{% endif %}" href="{{ url_for('patient.reviews') }}"><span>✧</span> رأيي وتجربتي</a>
+      <a class="{% if request.endpoint == 'patient.change_password' %}active{% endif %}" href="{{ url_for('patient.change_password') }}"><span>⚙</span> كلمة المرور</a>
+      <a class="portal-book-link" href="{{ url_for('booking.book') }}"><span>＋</span> احجزي جلسة جديدة</a>
+    </nav>
+    <div class="portal-privacy"><span>🔒</span><b>مساحتك الخاصة</b><small>معلوماتك الطبية لا تظهر إلا لكِ وللطبيبة.</small></div>
+  </aside>
+  <div class="portal-content">{% block portal_content %}{% endblock %}</div>
+</section>
+{% endblock %}

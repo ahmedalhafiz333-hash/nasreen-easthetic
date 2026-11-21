@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}تجارب العميلات | نسرين إستيتيك{% endblock %}
+{% block content %}
+<section class="page-hero"><div class="container"><span class="eyebrow">تجارب موثقة بعد جلسات مكتملة</span><h1>تجارب عميلاتنا <em>بكلماتهن</em></h1><p>آراء حقيقية تُنشر بموافقة صاحبتها بعد مراجعة فريق العيادة.</p></div></section>
+<section class="reviews-section"><div class="container">
+  <div class="section-heading"><div><span class="eyebrow">قصص الرعاية</span><h2>كلماتهم قد تلهمك <em>في رحلتك</em></h2></div><div class="review-count"><b>{{ testimonial_count }}</b><span>تجربة منشورة</span><i>✦</i></div></div>
+  <div class="testimonial-grid">
+    {% for review in testimonials %}
+    <article class="testimonial-card"><div class="testimonial-card-top"><span class="testimonial-avatar">{{ review.display_name[:1] }}</span><span class="testimonial-rating-badge"><span aria-hidden="true">★</span> {{ review.rating }} من 5</span></div><span class="testimonial-service-tag">{{ review.service_tag }}</span><div class="testimonial-stars" aria-label="تقييم {{ review.rating }} من 5">{% for star in range(review.rating) %}★{% endfor %}{% for star in range(5-review.rating) %}<span>★</span>{% endfor %}</div><blockquote>“{{ review.message }}”</blockquote><div class="testimonial-byline"><b>{{ review.display_name }}</b><small>عميلة نسرين إستيتيك</small></div><span class="testimonial-sparkle">✧</span></article>
+    {% else %}<article class="testimonial-empty"><span>✧</span><b>مساحتك لتجربتك الجديدة</b><p>عندما تُكمل إحدى جلساتك وتوافقين على المشاركة، ستظهر تجربتك هنا بعد المراجعة.</p><a class="button button-small" href="{{ url_for('booking.book') }}">احجزي استشارة <span>←</span></a></article>{% endfor %}
+  </div>
+  <div class="review-invite"><div><b>كانت لكِ تجربة معنا؟</b><span>شاركي رأيك من حسابك بعد اكتمال الجلسة؛ خصوصيتك محفوظة.</span></div><a class="button button-small" href="{{ url_for('patient.reviews') if session.get('patient_id') else url_for('patient.login', next='/patient/reviews') }}">شاركي تجربتك <span>←</span></a></div>
+</div></section>
+{% endblock %}

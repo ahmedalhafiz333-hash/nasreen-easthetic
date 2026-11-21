@@ -1,0 +1,47 @@
+{% extends "admin/base.html" %}
+{% block title %}المقالات والنصائح | لوحة الطبيبة{% endblock %}
+{% block admin_shell %}
+<div class="admin-layout">
+  <aside class="admin-sidebar">
+    <a class="brand" href="{{ url_for('admin.dashboard') }}"><img src="{{ url_for('static', filename='img/brand-mark.svg') }}" alt="" class="brand-mark"><span class="brand-copy"><b>نسرين إستيتيك</b><small>لوحة الطبيبة</small></span></a>
+    <div class="sidebar-label">القائمة الرئيسية</div>
+    <a class="side-link" href="{{ url_for('admin.dashboard') }}">▦ نظرة عامة</a><a class="side-link" href="{{ url_for('admin.appointments') }}">▣ المواعيد والملفات</a><a class="side-link active" href="{{ url_for('admin.manage_articles') }}">✎ المقالات والنصائح</a><a class="side-link" href="{{ url_for('admin.manage_media') }}">▧ الصور والفيديو</a><a class="side-link" href="{{ url_for('admin.settings') }}">⚙ إعدادات العيادة</a>
+    <div class="sidebar-bottom"><a class="side-link" href="{{ url_for('admin.logout') }}">⇥ تسجيل الخروج</a></div>
+  </aside>
+  <main class="admin-main">
+    <header class="admin-topbar"><div><small>المحتوى الطبي</small><h1>المقالات والنصائح</h1></div></header>
+    <div class="admin-content admin-two-col">
+      <section class="admin-panel">
+        <div class="panel-heading"><div><h2>إضافة مقال جديد</h2><p>اكتبي محتوى تثقيفياً واضحاً ومراجعاً.</p></div></div>
+        <form class="admin-form" method="post" enctype="multipart/form-data">
+          <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+          <label>عنوان المقال<input name="title" required maxlength="180"></label>
+          <label>التصنيف<select name="category" required><option value="العناية بالبشرة">العناية بالبشرة</option><option value="التجميل غير الجراحي">التجميل غير الجراحي</option><option value="الشعر">الشعر</option><option value="الوقاية من الشمس">الوقاية من الشمس</option></select></label>
+          <label>ملخص المقال<textarea name="excerpt" rows="2" required maxlength="400"></textarea></label>
+          <label>محتوى المقال<textarea name="body" rows="7" required></textarea></label>
+          <label>صورة الغلاف<input type="file" name="cover" accept=".jpg,.jpeg,.png,.webp"></label>
+          <label>أو رابط صورة<input name="cover_url" type="url" placeholder="https://..."></label>
+          <div class="check-row"><label><input type="checkbox" name="featured"> مقال مميز</label><label><input type="checkbox" name="published" checked> نشر فوراً</label></div>
+          <button class="button button-full" type="submit">حفظ المقال <span>←</span></button>
+        </form>
+      </section>
+      <section class="admin-panel">
+        <div class="panel-heading"><div><h2>مقالات المكتبة</h2><p>{{ articles|length }} مقال إجمالاً</p></div></div>
+        <div class="content-manage-list">
+          {% for article in articles %}
+          <article class="manage-item">
+            <div class="manage-item-info"><span class="eyebrow">{{ article.category }}{% if article.featured %} · مميز{% endif %}{% if not article.published %} · مسودة{% endif %}</span><b>{{ article.title }}</b><small>{{ article.created_at.strftime('%d / %m / %Y') }}</small></div>
+            <div class="manage-item-actions">
+              <a class="mini-button" href="{{ url_for('admin.edit_article', article_id=article.id) }}">تعديل</a>
+              <form method="post" action="{{ url_for('admin.feature_article', article_id=article.id) }}"><input type="hidden" name="_csrf_token" value="{{ csrf_token }}"><button class="mini-button" type="submit">{{ 'إلغاء التمييز' if article.featured else 'تمييز' }}</button></form>
+              <form method="post" action="{{ url_for('admin.toggle_article', article_id=article.id) }}"><input type="hidden" name="_csrf_token" value="{{ csrf_token }}"><button class="mini-button" type="submit">{{ 'إخفاء' if article.published else 'نشر' }}</button></form>
+              <form method="post" action="{{ url_for('admin.delete_article', article_id=article.id) }}" onsubmit="return confirm('هل تريدين حذف هذا المقال؟')"><input type="hidden" name="_csrf_token" value="{{ csrf_token }}"><button class="mini-button danger-text" type="submit">حذف</button></form>
+            </div>
+          </article>
+          {% else %}<div class="admin-empty">لا توجد مقالات بعد.</div>{% endfor %}
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+{% endblock %}

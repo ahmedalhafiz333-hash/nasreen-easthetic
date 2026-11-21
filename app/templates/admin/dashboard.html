@@ -1,0 +1,68 @@
+{% extends "admin/base.html" %}
+{% block title %}نظرة عامة | لوحة الطبيبة{% endblock %}
+{% block admin_shell %}
+<div class="admin-layout">
+  <aside class="admin-sidebar">
+    <a class="brand" href="{{ url_for('admin.dashboard') }}"><img src="{{ brand_logo_url }}" alt="" class="brand-mark"><span class="brand-copy"><b>نسرين إستيتيك</b><small>لوحة الطبيبة</small></span></a>
+    <div class="sidebar-label">القائمة الرئيسية</div>
+    <a class="side-link active" href="{{ url_for('admin.dashboard') }}"><span>▦</span> نظرة عامة</a>
+    <a class="side-link" href="{{ url_for('admin.appointments') }}"><span>▣</span> المواعيد والملفات</a>
+    <a class="side-link" href="{{ url_for('admin.schedule') }}"><span>◷</span> جدول الأوقات</a>
+    <a class="side-link" href="{{ url_for('admin.chat_inbox') }}"><span>◌</span> دردشة المريضات</a>
+    <a class="side-link" href="{{ url_for('admin.manage_articles') }}"><span>✎</span> المقالات والنصائح</a>
+    <a class="side-link" href="{{ url_for('admin.manage_media') }}"><span>▧</span> الصور والفيديو</a>
+    <a class="side-link" href="{{ url_for('admin.manage_reviews') }}"><span>✧</span> آراء العميلات</a>
+    <a class="side-link" href="{{ url_for('admin.settings') }}"><span>⚙</span> إعدادات العيادة</a>
+    <div class="sidebar-bottom"><a class="side-link" href="{{ url_for('public.home') }}" target="_blank"><span>↗</span> عرض الموقع</a><a class="side-link" href="{{ url_for('admin.logout') }}"><span>⇥</span> تسجيل الخروج</a></div>
+  </aside>
+  <main class="admin-main">
+    <header class="admin-topbar"><div><small>عيادة نسرين إستيتيك · الطائف</small><h1>مرحباً د. نسرين <span>✦</span></h1></div><div class="admin-profile"><span class="profile-avatar">ن</span><div><b>د. نسرين محمد عثمان</b><small>استشارية الأمراض الجلدية والتجميل</small></div></div></header>
+    <div class="admin-content">
+      <div class="admin-welcome"><div><h2>ملخص العيادة</h2><p>نظرة سريعة على المواعيد، الرسائل، والمتابعة الطبية.</p></div><span class="today-date">{{ current_date_ar }}</span></div>
+      <div class="kpi-grid">
+        <article class="kpi-card"><span class="kpi-icon lilac">▣</span><small>مواعيد اليوم</small><b>{{ today_count }}</b><span>موعداً في الجدول</span></article>
+        <article class="kpi-card"><span class="kpi-icon peach">◷</span><small>بانتظار التأكيد</small><b>{{ pending_count }}</b><span>طلبات تحتاج مراجعة</span></article>
+        <article class="kpi-card"><span class="kpi-icon mint">♡</span><small>رسائل المريضات</small><b>{{ unread_chat_count }}</b><span>رسالة بانتظار الرد</span></article>
+        <article class="kpi-card"><span class="kpi-icon rose">✧</span><small>آراء بانتظار المراجعة</small><b>{{ pending_review_count }}</b><span>{{ report_count }} تقرير متابعة محفوظ</span></article>
+      </div>
+      <section class="admin-panel monthly-analytics">
+        <div class="panel-heading">
+          <div><h2>إحصائيات الشهر الحالي — أكثر الحالات طلباً</h2><p>{% if monthly_analytics_uses_current_month %}حسب الحجوزات المسجلة هذا الشهر{% elif monthly_top_services %}لا توجد حجوزات هذا الشهر بعد؛ يعرض الإجمالي المتاح{% else %}تظهر الإحصائيات تلقائياً عند تسجيل الحجوزات{% endif %}</p></div>
+          <span class="analytics-period">{{ monthly_analytics_period }}</span>
+        </div>
+        {% if top_monthly_service %}
+        <div class="analytics-top-service">
+          <span class="analytics-rank">#1</span>
+          <div><small>الخدمة الأكثر طلباً</small><b>{{ top_monthly_service.name }}</b></div>
+          <strong>{{ top_monthly_service.count }} <small>{% if is_english %}booking{% if top_monthly_service.count != 1 %}s{% endif %}{% else %}حجز{% endif %}</small></strong>
+        </div>
+        <ol class="analytics-service-list">
+          {% for item in monthly_top_services %}
+          <li>
+            <div class="analytics-service-label"><b><span>#{{ loop.index }}</span> {{ item.name }}</b><small>{% if is_english %}{{ item.count }} booking{% if item.count != 1 %}s{% endif %}{% else %}{{ item.count }} حجز{% endif %} · {{ item.percentage }}%</small></div>
+            <div class="analytics-track" role="progressbar" aria-label="{{ item.name }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ item.percentage }}"><i style="width: {{ item.percentage }}%"></i></div>
+          </li>
+          {% endfor %}
+        </ol>
+        {% else %}
+        <div class="admin-empty analytics-empty"><span>▤</span><b>لا توجد حجوزات بعد</b><small>سيظهر ترتيب الخدمات تلقائياً عند إضافة أول حجز.</small></div>
+        {% endif %}
+      </section>
+      <div class="doctor-quick-grid">
+        <a href="{{ url_for('admin.appointments') }}"><span>▣</span><div><b>إدارة الجلسات والمواعيد</b><small>مراجعة الطلبات والملفات والحالات</small></div><i>←</i></a>
+        <a href="{{ url_for('admin.chat_inbox') }}"><span>◌</span><div><b>محادثات المريضات</b><small>{% if unread_chat_count %}يوجد {{ unread_chat_count }} رسالة جديدة{% else %}لا توجد رسائل جديدة{% endif %}</small></div><i>←</i></a>
+        <a href="{{ url_for('admin.schedule') }}"><span>◷</span><div><b>تحديد أوقات الفراغ</b><small>إضافة وحذف أوقات الحجز المتاحة</small></div><i>←</i></a>
+        <a href="{{ url_for('admin.manage_reviews') }}"><span>✧</span><div><b>مراجعة تجارب العميلات</b><small>{% if pending_review_count %}يوجد {{ pending_review_count }} رأي للمراجعة{% else %}لا توجد طلبات نشر جديدة{% endif %}</small></div><i>←</i></a>
+      </div>
+      <section class="admin-panel">
+        <div class="panel-heading"><div><h2>جدول اليوم</h2><p>المواعيد المسجلة لهذا اليوم</p></div><a class="text-link" href="{{ url_for('admin.appointments') }}">كل المواعيد ←</a></div>
+        {% if bookings %}<div class="schedule-list">{% for booking in bookings %}<div class="schedule-row"><time>{{ booking.preferred_time }}</time><i></i><div><b>{{ booking.patient_name }}</b><small>{{ booking.service }} · {{ booking.visit_type }}</small></div><span class="status-pill status-{{ 'new' if booking.status == 'جديدة' else 'confirmed' if booking.status == 'مؤكدة' else 'done' if booking.status == 'مكتملة' else 'postponed' }}">{{ booking.status }}</span></div>{% endfor %}</div>{% else %}<div class="admin-empty"><span>◷</span><b>لا توجد مواعيد مسجلة لهذا اليوم</b><small>ستظهر هنا المواعيد فور تأكيدها.</small></div>{% endif %}
+      </section>
+      <section class="admin-panel">
+        <div class="panel-heading"><div><h2>أحدث طلبات الحجز</h2><p>آخر ما استقبلته العيادة</p></div><a class="text-link" href="{{ url_for('admin.appointments') }}">إدارة الطلبات ←</a></div>
+        <div class="table-wrap"><table><thead><tr><th>المرجع</th><th>المريضة</th><th>الخدمة</th><th>التاريخ المطلوب</th><th>الحالة</th></tr></thead><tbody>{% for booking in recent %}<tr><td>#{{ booking.reference }}</td><td>{{ booking.patient_name }}</td><td>{{ booking.service }}</td><td>{{ booking.preferred_date }}</td><td><span class="status-pill status-{{ 'new' if booking.status == 'جديدة' else 'confirmed' if booking.status == 'مؤكدة' else 'done' if booking.status == 'مكتملة' else 'postponed' }}">{{ booking.status }}</span></td></tr>{% else %}<tr><td colspan="5" class="table-empty">لا توجد طلبات حتى الآن.</td></tr>{% endfor %}</tbody></table></div>
+      </section>
+    </div>
+  </main>
+</div>
+{% endblock %}

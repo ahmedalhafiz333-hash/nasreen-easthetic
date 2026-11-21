@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}النصائح والمقالات الطبية | نسرين إستيتيك{% endblock %}
+{% block content %}
+<section class="page-hero"><div class="container"><span class="eyebrow">مكتبة العناية</span><h1>معرفة موثوقة، <em>لبشرة مطمئنة.</em></h1><p>نصائح ومقالات طبية مبسطة تساعدك على فهم بشرتك والعناية بها.</p></div></section>
+<section class="section container"><div class="filter-row"><a class="filter-chip {% if not category %}active{% endif %}" href="{{ url_for('public.articles') }}">الكل</a>{% for item in categories %}<a class="filter-chip {% if category == item %}active{% endif %}" href="{{ url_for('public.articles', category=item) }}">{{ item }}</a>{% endfor %}</div>
+<div class="article-grid article-grid-wide">{% for article in articles %}<a class="article-card" href="{{ url_for('public.article_detail', slug=article.slug) }}"><div class="article-cover" {% if article.cover %}style="background-image:url('{{ article.cover }}')"{% endif %}><span>{{ article.category }}</span></div><div class="article-content"><small>{{ article.created_at.strftime('%d / %m / %Y') }} · {{ article.reading_minutes }} دقائق قراءة</small><h3>{{ article.title }}</h3><p>{{ article.excerpt }}</p><b>اقرئي المقال <span>←</span></b></div></a>{% else %}<div class="empty-state">لا توجد مقالات في هذا التصنيف بعد.</div>{% endfor %}</div></section>
+{% endblock %}

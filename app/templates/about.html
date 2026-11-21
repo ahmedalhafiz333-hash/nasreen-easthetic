@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}عن الدكتورة | نسرين إستيتيك{% endblock %}
+{% block content %}
+<section class="page-hero"><div class="container"><span class="eyebrow">عن الدكتورة</span><h1>رعاية طبية، <em>بلمسة إنسانية.</em></h1><p>خبرة علمية وعملية تجعل صحة بشرتك أولويتنا.</p></div></section>
+<section class="section container about-grid"><div class="about-image">{% if doctor_photo %}<img src="{{ doctor_photo }}" alt="د. نسرين محمد عثمان">{% else %}<img src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=900&q=85" alt="د. نسرين محمد عثمان">{% endif %}<span class="image-note">العلم أولاً، والعناية دائماً</span></div><div class="about-copy"><span class="eyebrow">د. نسرين محمد عثمان</span><h2>استشارية الأمراض<br><em>الجلدية والتجميل</em></h2><p>{{ clinic.bio }}</p><p>أؤمن بأن أفضل النتائج تبدأ بتشخيص دقيق وخطة واقعية تناسب احتياج كل شخص. في نسرين إستيتيك، نضع سلامتك وراحتك وخصوصيتك في مقدمة كل قرار.</p><div class="credential-list"><span>✦ تقييم طبي شامل</span><span>✦ خيارات علاجية مدروسة</span><span>✦ متابعة واضحة ومتواصلة</span></div><a class="button" href="{{ url_for('booking.book') }}">احجزي استشارتك <span>←</span></a></div></section>
+{% endblock %}

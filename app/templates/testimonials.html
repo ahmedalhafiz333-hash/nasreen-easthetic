@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}آراء وتجارب العميلات | نسرين إستيتيك{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <span class="eyebrow">كلمات من القلب</span>
+    <h1>آراء وتجارب <em>عميلات د. نسرين</em></h1>
+    <p>تجارب عناية حقيقية وتقييمات خماسية النجوم مع الخدمة الخاصة بكل تجربة.</p>
+  </div>
+</section>
+<section class="reviews-section">
+  <div class="container">
+    <div class="section-heading">
+      <div><span class="eyebrow">قصص الرعاية</span><h2>آراء عميلاتنا <em>بمختلف الخدمات</em></h2></div>
+      <div class="review-count"><b>{{ testimonial_count }}</b><span>تجربة منشورة</span><i>✦</i></div>
+    </div>
+    <div class="testimonial-grid">
+      {% for review in testimonials %}
+      <article class="testimonial-card" data-tilt-card>
+        <div class="testimonial-card-top">
+          <span class="testimonial-avatar">{{ review.display_name[:1] }}</span>
+          <span class="testimonial-rating-badge"><span aria-hidden="true">★</span> {{ review.rating }} من 5</span>
+        </div>
+        <span class="testimonial-service-tag">{{ review.service_tag }}</span>
+        <div class="testimonial-stars" aria-label="تقييم {{ review.rating }} من 5">
+          {% for star in range(review.rating) %}★{% endfor %}
+          {% for star in range(5-review.rating) %}<span>★</span>{% endfor %}
+        </div>
+        <blockquote>“{{ review.message }}”</blockquote>
+        <div class="testimonial-byline"><b>{{ review.display_name }}</b><small>عميلة نسرين إستيتيك</small></div>
+        <span class="testimonial-sparkle">✧</span>
+      </article>
+      {% else %}
+      <article class="testimonial-empty"><span>✧</span><b>مساحة تجاربك القادمة</b><p>ستظهر آراء العميلات المعتمدة بعد مراجعتها وموافقتها على النشر.</p></article>
+      {% endfor %}
+    </div>
+    <div class="review-invite">
+      <div><b>جاهزة لبدء رحلتك؟</b><span>احجزي جلستك واختاري العناية المناسبة لاحتياجك.</span></div>
+      <a class="button button-small" href="{{ url_for('booking.book') }}">احجزي جلستك الآن <span>←</span></a>
+    </div>
+  </div>
+</section>
+{% endblock %}
