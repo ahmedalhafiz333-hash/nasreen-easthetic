@@ -164,6 +164,18 @@ button {
 }
 
 @media (max-width: 580px) {
+  .hero-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-copy {
+    order: 1;
+  }
+
+  .hero-art {
+    order: 0;
+  }
+
   .serum-crystal,
   .serum-crystal-wrap,
   .serum-orbit,
